@@ -13,6 +13,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 from ipaddress import ip_address
 import secrets
@@ -33,6 +34,16 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 ROOMS = ("rehearsal", "live")
 INTERNAL_ORIGIN = "http://127.0.0.1:18899"
+
+
+def public_origin():
+    """One optional HTTPS hostname alongside the fixed IP rehearsal origin."""
+    value = os.getenv("GALA_PUBLIC_ORIGIN", "")
+    if value and (len(value) > len("https://") + 253 or not re.fullmatch(
+        r"https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", value
+    )):
+        raise ValueError("GALA_PUBLIC_ORIGIN 需要单个 HTTPS 域名，不含端口、路径或参数")
+    return value
 
 
 @web.middleware
@@ -227,6 +238,7 @@ class Projection:
 class Service:
     def __init__(self, folder, password, origin, *, rehearsal_only=False, internal=False):
         self.rehearsal_only = rehearsal_only
+        self.public_origin = public_origin() if rehearsal_only and not internal else ""
         if internal and (not rehearsal_only or origin != INTERNAL_ORIGIN):
             raise ValueError("内部模式仅允许服务器回环地址及彩排场次")
         if rehearsal_only:
@@ -310,9 +322,26 @@ class Service:
         private = self.guest_changes[env].get(who, 0)
         return f"{self.epoch}.{env}.{self.admission_epoch[env]}.{public}.{who}.{private}.{bool(form)}"
 
-    def enter(self, r):
+    def request_origin(self, req):
+        # Each Nginx vhost supplies a fixed Host. Never reflect a client-provided
+        # host or forwarding header in an invitation, including the QR image.
+        if not self.public_origin:
+            return self.origin
+        hosts = req.headers.getall("Host", [])
+        if len(hosts) != 1 or not hosts[0].isascii():
+            return None
+        host = hosts[0].lower()
+        for origin in (self.origin, self.public_origin):
+            if host.removesuffix(":443") == origin.removeprefix("https://").removesuffix(":443"):
+                return origin
+        # The release manager checks the service directly, without Nginx.
+        if req.remote == "127.0.0.1" and re.fullmatch(r"127\.0\.0\.1(?::[0-9]{1,5})?", host):
+            return self.origin
+        return None
+
+    def enter(self, r, origin):
         tok = self.ticket(r.env)
-        return self.origin + "/enter?env=" + r.env + "&t=" + tok
+        return origin + "/enter?env=" + r.env + "&t=" + tok
 
     def identity(self, req, r, role):
         if role == "screen":
@@ -410,9 +439,9 @@ class Service:
             json_out({"ok": True}), r, "admin", self.token(r.env, "admin", "operator")
         )
 
-    async def factory_reset(self, req, room):
+    async def factory_reset(self, req, room, origin):
         if (req.method != "POST" or req.headers.get("X-Role") != "admin"
-                or req.headers.get("Origin", self.origin) != self.origin
+                or req.headers.getall("Origin", [origin]) != [origin]
                 or not self.identity(req, room, "admin")):
             return json_out({"error": "仅限已登录的管理员操作"}, 403)
         body = await req.json()
@@ -475,15 +504,16 @@ class Service:
     async def handle(self, req):
         path = req.path
         env = req.query.get("env", "rehearsal")
+        origin = self.request_origin(req)
         if self.rehearsal_only:
             if env != "rehearsal" or path in ("/api/mini", "/wx/begin", "/wx/callback", "/api/generate"):
                 return json_out({"error": "测试站仅开放网页彩排"}, 403)
-            if req.method == "POST" or path == "/api/pulse":
-                if req.headers.get("Origin", self.origin) != self.origin:
+            if self.public_origin or req.method == "POST" or path == "/api/pulse":
+                if not origin or req.headers.getall("Origin", [origin]) != [origin]:
                     return json_out({"error": "请从测试站打开"}, 403)
             if path == "/api/health" and req.method == "GET":
                 self.db.execute("select 1").fetchone()
-                return json_out(dict(ok=True, rehearsalOnly=True, origin=self.origin))
+                return json_out(dict(ok=True, rehearsalOnly=True, origin=origin))
             if path in ("/", "/host", "/screen"):
                 return web.Response(text=self.cloud_page, content_type="text/html")
         check(env in ROOMS, "场次不存在")
@@ -568,7 +598,7 @@ class Service:
         if post and path == "/api/login":
             return await self.login(req, r)
         if path == "/api/factory-reset":
-            return await self.factory_reset(req, r)
+            return await self.factory_reset(req, r, origin)
         role = req.headers.get("X-Role", "guest")
         check(role in ("admin", "guest", "screen"))
         identity = self.identity(req, r, role)
@@ -614,6 +644,8 @@ class Service:
             elif role == "screen":
                 screen_info.update(frame=projection.frame())
             tag = self.state_tag(r, role, who, form)
+            if role != "guest" and origin != self.origin:
+                tag += ".public"
             if req.query.get("tag") == tag:
                 return json_out(
                     dict(same=True, time=now(), **screen_info)
@@ -634,7 +666,7 @@ class Service:
                     suggestion=suggestion[0] if suggestion else "",
                 )
             else:
-                data.update(url=self.enter(r), prizeAsset=r.prize_media)
+                data.update(url=self.enter(r, origin), prizeAsset=r.prize_media)
             if host:
                 testing = bool(self.rooms["rehearsal"].s.get("testPack"))
                 data.update(
@@ -653,7 +685,7 @@ class Service:
                 secrets.compare_digest(self.ticket(env), req.query.get("t", "")),
                 "二维码已更新",
             )
-            link = self.enter(r)
+            link = self.enter(r, origin)
             if link not in self.tickets:
                 if len(self.tickets) > 5:
                     self.tickets.clear()

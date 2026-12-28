@@ -42,6 +42,14 @@ include /opt/yinhui-rehearsal/site.inc;
 
 片段覆盖 /host、/mobile、/screen、/enter、/ui 和 /api，保留同源手机预览，单独处理 [WebSocket 升级](https://nginx.org/en/docs/http/websocket.html)，不做缓存。明文请求默认拒绝，可在该站单独配置 HTTPS 跳转。上线前核对 Nginx 配置测试通过，再平滑重载并复查公司主站。若使用 Apache 或其他面板代理配置，请先改用对应平台的配置方式。
 
+## 给已上线的独立 IP 彩排站加一个域名
+
+独立 IP 发行版保留原 `GALA_ORIGIN`，可在同一个服务的环境文件中另加一行 `GALA_PUBLIC_ORIGIN=https://event.example.com`。只接受一个小写 HTTPS 域名，不带路径、端口或末尾斜杠。没有配置时保持原行为。该选项对内部彩排和正式场无效。
+
+新建单独的 Nginx 站点，使用该域名自己的证书，不设为默认站。上游为 IP 发行版的 `127.0.0.1:18900`，将 Host 固定为配置的域名，保留浏览器的 Origin、WebSocket 升级、上传上限及禁用缓存的设置。原 IP 入口不动。两个入口共用数据，登录 Cookie 分开。大屏从哪个入口打开，动态签到码就使用哪个入口。
+
+发布包含双入口支持的版本后，分别检查两个地址的健康状态、登录、大屏和签到码。回退至尚未支持附加域名的版本前，先停用新增入口，使用原 IP。不要将旧版的域名登录失败误判为密码错误。
+
 ## 验收与回退
 
 ```bash
