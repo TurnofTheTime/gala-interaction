@@ -79,6 +79,8 @@
 }
 .guest .arrival i { font-size: .6em }
 .guest .arrival h2 { font: 700 6cqw/1.4 var(--song) }
+.guest .arrival h2:has(.pass-photo) { display:flex; align-items:center; gap:10px; font-size:5cqw }
+.guest .arrival .pass-photo { width:42px; height:42px; border-radius:50%; border:2px solid #ffe4ae }
 
 .guest .paper {
   color-scheme: light;
@@ -109,6 +111,38 @@
 .guest .paper :is(input, textarea)::placeholder { color: #927769; font-size: 14px }
 .guest .paper :is(.link, a) { color: var(--wine); text-underline-offset: 4px }
 .guest .paper[data-act=join] p { font-size: 12px; text-align: center; margin-top: 12px }
+.guest .admission-head { display:flex; align-items:center; gap:17px }
+.guest .admission-head h2 { margin:0 0 3px; letter-spacing:.06em }
+.guest .paper .admission-head small, .guest .paper .portrait-ops small { font-size:12px }
+.guest .paper .portrait-pick {
+  position:relative; flex:0 0 64px; height:64px; margin:0;
+  border-radius:50%; box-shadow:0 0 0 1px #c69a62; cursor:pointer;
+  background:linear-gradient(145deg,#f6e2ba,#e9c492);
+}
+.guest .paper .portrait-pick input[data-portrait] {
+  position:absolute; z-index:2; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;
+  margin:0; padding:0; border:0;
+}
+.guest .portrait-pick:focus-within { outline:2px solid #9e471e; outline-offset:4px }
+.guest [data-portrait-preview] { display:grid; height:100%; place-items:center; border:3px solid #fff9ed; border-radius:50%; overflow:hidden }
+.guest [data-portrait-preview] svg { width:39px; fill:none; stroke:#8a422c; stroke-width:1.8; stroke-linecap:round }
+.guest [data-portrait-preview] .pass-photo { display:block; width:100%; height:100%; object-fit:cover }
+.guest .portrait-pick .portrait-edit {
+  position:absolute; bottom:-1px; right:-3px; width:23px; height:23px; line-height:19px;
+  background:var(--wine); color:#fff1d6; text-align:center; border:2px solid #fff6e5;
+  font-size:17px; border-radius:50%;
+}
+.guest .portrait-ops { display:flex; align-items:center; gap:10px; margin:7px 0 0 }
+.guest .paper .portrait-ops .link { min-height:25px; font-size:13px; padding:0 5px; text-underline-offset:3px }
+.guest .paper .portrait-ops small { margin-left:auto }
+.guest .paper[data-act=join] label:not(.portrait-pick) { margin:12px 0 }
+.guest .paper[data-act=join] textarea { min-height:62px; resize:none }
+@media(max-height:740px) {
+  .guest [data-scene=join] .invitation { padding-block:6% 20%; aspect-ratio:1.94 }
+  .guest [data-scene=join] .invitation h1 { font-size:10cqw }
+  .guest [data-scene=join] .invitation h1.long-title { font-size:7cqw }
+  .guest [data-scene=join] .paper { padding-block:14px }
+}
 .guest .paper :is(button:not(.link), .pick) {
   color: var(--wine);
   background: #f9ecd5;

@@ -1,5 +1,6 @@
 """Single writer. Each command runs in one synchronous SQLite transaction."""
 
+from base64 import b64encode
 from copy import deepcopy
 from .config import LEGACY_RAIN_CAP, qr_layout, rain_cap, rain_setting, theme_layout
 import json
@@ -25,7 +26,7 @@ def database(path):
     PRAGMA journal_mode=WAL;
     PRAGMA synchronous=NORMAL;
     CREATE TABLE IF NOT EXISTS room(env TEXT PRIMARY KEY,value TEXT);
-    CREATE TABLE IF NOT EXISTS people(env TEXT,id INTEGER,identity TEXT,name TEXT,joined INTEGER,bot INTEGER,ban INTEGER DEFAULT 0, PRIMARY KEY(env,id),UNIQUE(env,identity));
+    CREATE TABLE IF NOT EXISTS people(env TEXT,id INTEGER,identity TEXT,name TEXT,joined INTEGER,bot INTEGER,ban INTEGER DEFAULT 0,avatar BLOB, PRIMARY KEY(env,id),UNIQUE(env,identity));
     CREATE TABLE IF NOT EXISTS posts(env TEXT,id TEXT PRIMARY KEY,who INTEGER,kind TEXT,body TEXT,status TEXT,created INTEGER);
     CREATE INDEX IF NOT EXISTS author ON posts(env,who,kind);
     CREATE TABLE IF NOT EXISTS ledger(env TEXT,run TEXT,who INTEGER,packet TEXT,amount INTEGER,created INTEGER,PRIMARY KEY(env,run,who,packet));
@@ -35,6 +36,9 @@ def database(path):
     CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,env TEXT,mime TEXT,body BLOB);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,env TEXT,role TEXT,identity TEXT,expires INTEGER);
     """)
+    # A portrait belongs to the current attendance record, not the public photo wall.
+    if "avatar" not in {col["name"] for col in db.execute("PRAGMA table_info(people)")}:
+        db.execute("ALTER TABLE people ADD COLUMN avatar BLOB")
     return db
 
 
@@ -184,19 +188,20 @@ class Room:
             "select id,name,ban from people where env=? and identity=?", identity
         )
 
-    def join(self, identity, name, wish="", bot=0):
+    def join(self, identity, name, wish="", bot=0, avatar=None):
         check(identity, "请重新扫码")
         m = self.person(identity)
         if m:
             return m["id"]
         n = self.one("select coalesce(max(id),0)+1 from people where env=?")[0]
         self.sql(
-            "insert into people(env,id,identity,name,joined,bot) values(?,?,?,?,?,?)",
+            "insert into people(env,id,identity,name,joined,bot,avatar) values(?,?,?,?,?,?,?)",
             n,
             identity,
             word(name, 8),
             self.at,
             bot,
+            avatar,
         )
         if wish:
             self.post(n, "wish", word(wish, 20))
@@ -1092,7 +1097,7 @@ class Room:
             for h in self.history("draw"):
                 if who in h["shown"]:
                     records.append("抽奖中奖 · " + h["name"])
-            joined = self.one("select joined from people where env=? and id=?",who)[0]
+            joined, avatar = self.one("select joined,avatar from people where env=? and id=?", who)
             for h in self.history("rain"):
                 if joined > h["finished"] and h["id"] not in amounts:
                     continue
@@ -1118,4 +1123,6 @@ class Room:
                 records=records,
                 money=amounts.get(r["id"], 0),
             )
+            if role == "guest" and avatar:
+                out["me"]["avatar"] = "data:image/jpeg;base64," + b64encode(avatar).decode("ascii")
         return out

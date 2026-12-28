@@ -2,6 +2,8 @@
 
 import argparse
 import asyncio
+import base64
+import binascii
 from collections import defaultdict
 import contextlib
 import hashlib
@@ -53,6 +55,30 @@ def photo(raw):
     out = io.BytesIO()
     ImageOps.exif_transpose(image).convert("RGB").save(out, "JPEG", quality=86)
     return out.getvalue()
+
+
+MAX_AVATAR = 2 * 1024 * 1024
+
+
+def portrait(encoded):
+    """Sanitize the selected local image. Never fetch URLs or store the original."""
+    check(isinstance(encoded, str) and 0 < len(encoded) <= ((MAX_AVATAR + 2) // 3) * 4,
+          "头像过大，请选择 2 MB 以内的图片")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        check(len(raw) <= MAX_AVATAR, "头像过大，请重新选择")
+        with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as image:
+            check(image.width * image.height <= 12_000_000, "头像分辨率过高，请选择较小的图片")
+            image.thumbnail((512, 512))
+            crop = ImageOps.fit(ImageOps.exif_transpose(image), (192, 192),
+                                method=Image.Resampling.LANCZOS).convert("RGBA")
+            clean = Image.new("RGB", crop.size, "#fff5e1")
+            clean.paste(crop, mask=crop.getchannel("A"))
+            target = io.BytesIO()
+            clean.save(target, "JPEG", quality=82)
+            return target.getvalue()
+    except (binascii.Error, OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise Rule("头像无法读取，请重新选择图片或跳过头像") from exc
 
 
 def qr(url):
@@ -233,6 +259,7 @@ class Service:
         self.photo_review = "" if rehearsal_only else configured_endpoint()
         self.projections = {env: Projection(r) for env, r in self.rooms.items()}
         self.attempts = defaultdict(list)
+        self.avatar_slots = asyncio.Semaphore(3)
         self.tickets = {}
         self.epoch = uid()
         self.watchers = {env: set() for env in ROOMS}
@@ -765,7 +792,16 @@ class Service:
                 if mini
                 else ("wx:" + suggestion[1] if suggestion else "demo:" + form)
             )
-            r.transaction(r.join, identity, body["name"], body.get("wish", ""))
+            avatar = None
+            if not who and body.get("avatar", "") != "" and not r.person(identity):
+                async with self.avatar_slots:
+                    avatar = await asyncio.to_thread(portrait, body["avatar"])
+                check(admission == self.admission_epoch[env] and self.identity(req, r, "form") == form,
+                      "签到已过期，请重新扫码")
+                if not mini and not r.demo:
+                    check(self.wx and self.wx.suggestion(env, form) == suggestion,
+                          "微信身份已更新，请重新验证")
+            r.transaction(r.join, identity, body["name"], body.get("wish", ""), 0, avatar)
             session = self.token(env, "guest", identity, 86400)
             if req.headers.get("X-Mini") and identity.startswith("mini:"):
                 return json_out({"session": session})

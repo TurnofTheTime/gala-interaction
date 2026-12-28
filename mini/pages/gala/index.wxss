@@ -23,3 +23,50 @@ button{background:#ffe09a;color:#94101a;font-size:32rpx}
 .seal{width:150rpx;height:206rpx;margin:9vh 0 42rpx;transform:rotate(-8deg)}
 .sum{font-size:82rpx;line-height:1.6}
 .footnote{opacity:.88;margin-bottom:64rpx}
+
+/* A paper admission ticket under the theatre lights. */
+.arrival{min-height:100vh;box-sizing:border-box;padding:6vh 56rpx calc(24rpx + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 26%,#b23423 0%,#85151a 45%,transparent 78%),linear-gradient(#520f12,#691013 70%,#45070d);color:#ffebc1;line-height:1.4}
+.entry-label,.avatar-help,.ticket-caption{display:flex;align-items:center;justify-content:center}
+.entry-label{color:#f3c28b;font-size:24rpx;letter-spacing:8rpx;padding-left:8rpx}
+.entry-line{width:86rpx;height:1px;margin-right:24rpx;background:linear-gradient(90deg,transparent,#f7ce91);position:relative}
+.entry-line:after{content:"";position:absolute;right:0;top:50%;width:8rpx;height:8rpx;background:#f7ce91;transform:translateY(-50%) rotate(45deg)}
+.entry-line.right{transform:rotate(180deg);margin:0 0 0 16rpx}
+.entry-title{font:700 50rpx/1.36 serif;letter-spacing:3rpx;word-break:break-all;margin:16rpx 0 34rpx;text-shadow:0 4rpx 16rpx #52100e}
+.portrait{position:relative;box-sizing:border-box;width:148rpx;height:148rpx;border-radius:50%;overflow:hidden;margin:0 auto;border:4rpx solid #ffdc99;background:linear-gradient(155deg,#c95331,#821018);box-shadow:0 0 0 6rpx #82151b,0 0 0 8rpx #e5a95e,0 12rpx 30rpx #45070d66}
+.portrait-image{display:block;width:100%;height:100%}
+.silhouette-head,.silhouette-body{position:absolute;border-radius:50%;background:linear-gradient(145deg,#fff2ca,#efbb74)}
+.silhouette-head{width:34%;height:34%;left:33%;top:19%}
+.silhouette-body{width:72%;height:60%;left:14%;top:59%}
+button.avatar-picker,button.avatar-clear{border:0;padding:0;background:transparent;overflow:visible;line-height:1.4}
+.avatar-picker::after,.avatar-clear::after,.entry-submit::after{border:0}
+button.avatar-picker{position:relative;display:block;margin:0 auto;width:148rpx;height:148rpx;border-radius:50%}
+.avatar-camera,.camera-body{display:flex;align-items:center;justify-content:center}
+.avatar-camera{position:absolute;right:-6rpx;bottom:-4rpx;border:4rpx solid #8d1b19;width:46rpx;height:46rpx;border-radius:50%;background:linear-gradient(145deg,#fff4cd,#efbd75)}
+.camera-body{position:relative;width:24rpx;height:18rpx;border-radius:4rpx;background:#7a1016}
+.camera-body:before{content:"";position:absolute;top:-4rpx;width:12rpx;height:5rpx;border-radius:3rpx;background:#7a1016}
+.camera-lens{width:8rpx;height:8rpx;border-radius:50%;border:2rpx solid #ffda9c}
+.avatar-help{height:66rpx;margin:12rpx 0 22rpx;color:#ffe7c5;font-size:25rpx}
+button.avatar-clear{width:auto;margin:0 0 0 12rpx;padding:12rpx 14rpx;color:#ffdfa1;text-decoration:underline;font-size:25rpx}
+.ticket{background:linear-gradient(145deg,#fff7e4,#ffebcb);color:#671b17;border-radius:26rpx;box-shadow:0 20rpx 48rpx #45070d42;text-align:left;padding:0 34rpx}
+.ticket-row{padding:24rpx 0 14rpx}
+.ticket-row+.ticket-row{border-top:1px solid #c98b582f}
+.ticket-caption{justify-content:space-between;font-size:26rpx;font-weight:600}
+.ticket-caption text{font-size:23rpx;color:#976040;font-weight:400}
+.ticket-row input{height:64rpx;margin:4rpx 0 0;padding:0;border:none;border-radius:0;font-size:32rpx;color:#491111}
+.ticket-hint{font-size:28rpx;color:#946b52}
+.ticket-stub{position:relative;border-top:2rpx dashed #d7aa78;text-align:center;padding:18rpx 0;font-size:24rpx;color:#87502e;letter-spacing:2rpx}
+.ticket-stub:before,.ticket-stub:after{content:"";position:absolute;top:-12rpx;width:12rpx;height:24rpx;left:-35rpx;background:#751217;border-radius:0 12rpx 12rpx 0}
+.ticket-stub:after{left:auto;right:-35rpx;transform:rotate(180deg)}
+button.entry-submit{width:100%;height:98rpx;line-height:96rpx;font-weight:600;letter-spacing:5rpx;font-size:34rpx;padding:0;margin:38rpx 0 20rpx;border-radius:60rpx;color:#721012;border:2rpx solid #ffe8b3;background:linear-gradient(#ffe7ac,#edb667);box-shadow:0 12rpx 30rpx #37090c54}
+.entry-note{font-size:24rpx;color:#ecc39f}
+.guest-profile{margin:36rpx auto 44rpx}
+.guest-name{font:700 50rpx/1.4 serif;margin:26rpx auto 10rpx;word-break:break-all}
+.guest-number{font-size:25rpx;letter-spacing:3rpx}
+@media (max-height:590px){
+ .arrival{padding-top:28rpx;padding-bottom:18rpx}
+ .entry-title{font-size:44rpx;margin:10rpx 0 22rpx}
+ .avatar-help{margin:8rpx 0}
+ .ticket-row{padding:15rpx 0 10rpx}
+ .ticket-stub{padding:12rpx 0}
+ button.entry-submit{margin:26rpx 0 12rpx;height:88rpx;line-height:86rpx}
+}

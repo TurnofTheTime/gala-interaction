@@ -1,11 +1,34 @@
-<view class="page {{active && r.kind==='rain'?'game':''}}">
- <view class="head">{{env==='rehearsal'?'彩排 · 模拟互动':'正式晚宴'}}　{{s.config.theme.title}}</view>
+<template name="portrait">
+ <view class="portrait">
+  <image wx:if="{{src}}" class="portrait-image" mode="aspectFill" src="{{src}}"/>
+  <block wx:else><view class="silhouette-head"></view><view class="silhouette-body"></view></block>
+ </view>
+</template>
+<view class="page {{active && r.kind==='rain'?'game':''}} {{!m && !status?'arrival':''}}">
+ <view wx:if="{{status || m}}" class="head">{{env==='rehearsal'?'彩排 · 模拟互动':'正式晚宴'}}　{{s.config.theme.title}}</view>
  <view wx:if="{{status}}">{{status}}</view>
  <form wx:elif="{{!m}}" bindsubmit="join">
-  <view class="hero">欢迎莅临</view>
-  <input type="nickname" name="name" maxlength="8" placeholder="选择微信昵称或手填，最多 8 字"/>
-  <input name="wish" placeholder="送上祝福（选填）" maxlength="20"/>
-  <button form-type="submit">立即签到</button>
+  <view class="entry-label"><view class="entry-line"></view>{{env==='rehearsal'?'彩排签到':'晚宴签到'}}<view class="entry-line right"></view></view>
+  <view class="entry-title">{{s.config.theme.title || '欢迎入席'}}</view>
+  <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{joining}}" aria-label="{{avatarPath?'更换微信头像':'选择微信头像，可跳过'}}">
+   <template is="portrait" data="{{src:avatarPath}}"/>
+   <view class="avatar-camera"><view class="camera-body"><view class="camera-lens"></view></view></view>
+  </button>
+  <view class="avatar-help" wx:if="{{!avatarPath}}">轻点选择微信头像 · 可跳过</view>
+  <view class="avatar-help" wx:else>点头像更换<button class="avatar-clear" bindtap="clearAvatar" disabled="{{joining}}">移除头像</button></view>
+  <view class="ticket">
+   <view class="ticket-row">
+    <view class="ticket-caption">昵称<text>最多 8 字</text></view>
+    <input type="nickname" name="name" maxlength="8" placeholder="点选微信昵称，或自己填写" placeholder-class="ticket-hint" disabled="{{joining}}" cursor-spacing="24"/>
+   </view>
+   <view class="ticket-row">
+    <view class="ticket-caption">祝福<text>选填</text></view>
+    <input name="wish" maxlength="20" placeholder="给今晚的大家送一句祝福" placeholder-class="ticket-hint" disabled="{{joining}}" cursor-spacing="24"/>
+   </view>
+   <view class="ticket-stub">签到后自动获得专属编号</view>
+  </view>
+  <button class="entry-submit" form-type="submit" disabled="{{joining}}" loading="{{joining}}">{{joining?'正在签到':'立即签到'}}</button>
+  <view class="entry-note">头像与昵称仅用于本届年会</view>
  </form>
  <block wx:elif="{{active}}">
   <view class="hero" wx:if="{{r.kind==='opening'}}">{{r.phase==='done' ? (r.finale || '盛会启幕') : (r.title || '同 心 启 幕')}}</view>
@@ -41,7 +64,11 @@
   <button wx:if="{{r.phase==='done' || won}}" bindtap="close">返回主页</button>
  </block>
  <block wx:else>
-  <view class="hero">{{no}} · {{m.name}}</view>
+  <view class="guest-profile">
+   <template is="portrait" data="{{src:m.avatar}}"/>
+   <view class="guest-name">{{m.name}}</view>
+   <view class="guest-number">来宾编号　{{no}}</view>
+  </view>
   <input value="{{draft}}" bindinput="type" maxlength="20" placeholder="写下新年祝福"/>
   <button bindtap="wish">发送祝福</button>
   <button wx:if="{{s.uploads}}" bindtap="upload">分享照片</button>

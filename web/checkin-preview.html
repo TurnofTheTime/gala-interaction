@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'self'; form-action 'none';base-uri 'none'">
+<title>看见彼此 · 微信签到首屏试用</title>
+<style>.arrival{min-height:100vh;box-sizing:border-box;padding:6vh calc(56 * var(--unit)) calc(calc(24 * var(--unit)) + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 26%,#b23423 0%,#85151a 45%,transparent 78%),linear-gradient(#520f12,#691013 70%,#45070d);color:#ffebc1;line-height:1.4}
+.entry-label,.avatar-help,.ticket-caption{display:flex;align-items:center;justify-content:center}
+.entry-label{color:#f3c28b;font-size:calc(24 * var(--unit));letter-spacing:calc(8 * var(--unit));padding-left:calc(8 * var(--unit))}
+.entry-line{width:calc(86 * var(--unit));height:1px;margin-right:calc(24 * var(--unit));background:linear-gradient(90deg,transparent,#f7ce91);position:relative}
+.entry-line:after{content:"";position:absolute;right:0;top:50%;width:calc(8 * var(--unit));height:calc(8 * var(--unit));background:#f7ce91;transform:translateY(-50%) rotate(45deg)}
+.entry-line.right{transform:rotate(180deg);margin:0 0 0 calc(16 * var(--unit))}
+.entry-title{font:700 calc(50 * var(--unit))/1.36 serif;letter-spacing:calc(3 * var(--unit));word-break:break-all;margin:calc(16 * var(--unit)) 0 calc(34 * var(--unit));text-shadow:0 calc(4 * var(--unit)) calc(16 * var(--unit)) #52100e}
+.portrait{position:relative;box-sizing:border-box;width:calc(148 * var(--unit));height:calc(148 * var(--unit));border-radius:50%;overflow:hidden;margin:0 auto;border:calc(4 * var(--unit)) solid #ffdc99;background:linear-gradient(155deg,#c95331,#821018);box-shadow:0 0 0 calc(6 * var(--unit)) #82151b,0 0 0 calc(8 * var(--unit)) #e5a95e,0 calc(12 * var(--unit)) calc(30 * var(--unit)) #45070d66}
+.portrait-image{display:block;width:100%;height:100%}
+.silhouette-head,.silhouette-body{position:absolute;border-radius:50%;background:linear-gradient(145deg,#fff2ca,#efbb74)}
+.silhouette-head{width:34%;height:34%;left:33%;top:19%}
+.silhouette-body{width:72%;height:60%;left:14%;top:59%}
+button.avatar-picker,button.avatar-clear{border:0;padding:0;background:transparent;overflow:visible;line-height:1.4}
+.avatar-picker::after,.avatar-clear::after,.entry-submit::after{border:0}
+button.avatar-picker{position:relative;display:block;margin:0 auto;width:calc(148 * var(--unit));height:calc(148 * var(--unit));border-radius:50%}
+.avatar-camera,.camera-body{display:flex;align-items:center;justify-content:center}
+.avatar-camera{position:absolute;right:calc(-6 * var(--unit));bottom:calc(-4 * var(--unit));border:calc(4 * var(--unit)) solid #8d1b19;width:calc(46 * var(--unit));height:calc(46 * var(--unit));border-radius:50%;background:linear-gradient(145deg,#fff4cd,#efbd75)}
+.camera-body{position:relative;width:calc(24 * var(--unit));height:calc(18 * var(--unit));border-radius:calc(4 * var(--unit));background:#7a1016}
+.camera-body:before{content:"";position:absolute;top:calc(-4 * var(--unit));width:calc(12 * var(--unit));height:calc(5 * var(--unit));border-radius:calc(3 * var(--unit));background:#7a1016}
+.camera-lens{width:calc(8 * var(--unit));height:calc(8 * var(--unit));border-radius:50%;border:calc(2 * var(--unit)) solid #ffda9c}
+.avatar-help{height:calc(66 * var(--unit));margin:calc(12 * var(--unit)) 0 calc(22 * var(--unit));color:#ffe7c5;font-size:calc(25 * var(--unit))}
+button.avatar-clear{width:auto;margin:0 0 0 calc(12 * var(--unit));padding:calc(12 * var(--unit)) calc(14 * var(--unit));color:#ffdfa1;text-decoration:underline;font-size:calc(25 * var(--unit))}
+.ticket{background:linear-gradient(145deg,#fff7e4,#ffebcb);color:#671b17;border-radius:calc(26 * var(--unit));box-shadow:0 calc(20 * var(--unit)) calc(48 * var(--unit)) #45070d42;text-align:left;padding:0 calc(34 * var(--unit))}
+.ticket-row{padding:calc(24 * var(--unit)) 0 calc(14 * var(--unit))}
+.ticket-row+.ticket-row{border-top:1px solid #c98b582f}
+.ticket-caption{justify-content:space-between;font-size:calc(26 * var(--unit));font-weight:600}
+.ticket-caption text{font-size:calc(23 * var(--unit));color:#976040;font-weight:400}
+.ticket-row input{height:calc(64 * var(--unit));margin:calc(4 * var(--unit)) 0 0;padding:0;border:none;border-radius:0;font-size:calc(32 * var(--unit));color:#491111}
+.ticket-hint{font-size:calc(28 * var(--unit));color:#946b52}
+.ticket-stub{position:relative;border-top:calc(2 * var(--unit)) dashed #d7aa78;text-align:center;padding:calc(18 * var(--unit)) 0;font-size:calc(24 * var(--unit));color:#87502e;letter-spacing:calc(2 * var(--unit))}
+.ticket-stub:before,.ticket-stub:after{content:"";position:absolute;top:calc(-12 * var(--unit));width:calc(12 * var(--unit));height:calc(24 * var(--unit));left:calc(-35 * var(--unit));background:#751217;border-radius:0 calc(12 * var(--unit)) calc(12 * var(--unit)) 0}
+.ticket-stub:after{left:auto;right:calc(-35 * var(--unit));transform:rotate(180deg)}
+button.entry-submit{width:100%;height:calc(98 * var(--unit));line-height:calc(96 * var(--unit));font-weight:600;letter-spacing:calc(5 * var(--unit));font-size:calc(34 * var(--unit));padding:0;margin:calc(38 * var(--unit)) 0 calc(20 * var(--unit));border-radius:calc(60 * var(--unit));color:#721012;border:calc(2 * var(--unit)) solid #ffe8b3;background:linear-gradient(#ffe7ac,#edb667);box-shadow:0 calc(12 * var(--unit)) calc(30 * var(--unit)) #37090c54}
+.entry-note{font-size:calc(24 * var(--unit));color:#ecc39f}
+.guest-profile{margin:calc(36 * var(--unit)) auto calc(44 * var(--unit))}
+.guest-name{font:700 calc(50 * var(--unit))/1.4 serif;margin:calc(26 * var(--unit)) auto calc(10 * var(--unit));word-break:break-all}
+.guest-number{font-size:calc(25 * var(--unit));letter-spacing:calc(3 * var(--unit))}
+@media (max-height:590px){
+ .arrival{padding-top:calc(28 * var(--unit));padding-bottom:calc(18 * var(--unit))}
+ .entry-title{font-size:calc(44 * var(--unit));margin:calc(10 * var(--unit)) 0 calc(22 * var(--unit))}
+ .avatar-help{margin:calc(8 * var(--unit)) 0}
+ .ticket-row{padding:calc(15 * var(--unit)) 0 calc(10 * var(--unit))}
+ .ticket-stub{padding:calc(12 * var(--unit)) 0}
+ button.entry-submit{margin:calc(26 * var(--unit)) 0 calc(12 * var(--unit));height:calc(88 * var(--unit));line-height:calc(86 * var(--unit))}
+}
+
+:root{--unit:min(.133333333vw,.6px);color-scheme:light}
+body{background:#250a0d;margin:0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center}
+main{max-width:450px;margin:auto}
+.arrival{min-height:100svh;padding-top:max(4vh,env(safe-area-inset-top))}
+button,input{font:inherit;box-sizing:border-box;cursor:pointer}
+.ticket-row input{width:100%;background:none;outline:none;cursor:text}
+.ticket-row input::placeholder{color:#906047;font-size:calc(28 * var(--unit))}
+.ticket-row:focus-within .ticket-caption{color:#a13e14}
+.example{border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:calc(24 * var(--unit));color:#88341b}
+picture-slot{display:block}
+.portrait-image{object-fit:cover}
+.sim{border-top:1px solid #f9cf9040;margin:5vh auto 0;padding:15px 0 6px;font-size:12px;color:#f4c599;line-height:1.75}
+#thanks{margin:28px 0;color:#7a1914;border-radius:16px;background:#fff5df;padding:26px;overflow-wrap:anywhere}
+#wishText{font:20px/1.7 serif}
+#message{font-size:14px;color:#fff4d6}
+[hidden]{display:none!important}
+</style></head><body><main class="page arrival">
+<input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp">
+<form autocomplete="off">
+  <div class="entry-label"><div class="entry-line"></div>签到预览<div class="entry-line right"></div></div>
+  <div class="entry-title">看见彼此</div>
+  <button type="button" class="avatar-picker" aria-label="选择头像">
+   <picture-slot></picture-slot>
+   <div class="avatar-camera"><div class="camera-body"><div class="camera-lens"></div></div></div>
+  </button>
+  <div class="avatar-help">轻点选择本机头像 · 可跳过</div>
+  <div class="avatar-help">点头像更换<button type="button" class="avatar-clear">移除头像</button></div>
+  <div class="ticket">
+   <div class="ticket-row">
+    <div class="ticket-caption">昵称<button class="example" type="button">试填示例昵称</button></div>
+    <input type="text" aria-label="昵称" required autocomplete="off" name="name" maxlength="8" placeholder="点选示例或自填昵称，最多 8 字"/>
+   </div>
+   <div class="ticket-row">
+    <div class="ticket-caption">祝福<text>选填</text></div>
+    <input name="wish" aria-label="祝福" maxlength="20" placeholder="给今晚的大家送一句祝福"/>
+   </div>
+   <div class="ticket-stub">签到后自动获得专属编号</div>
+  </div>
+  <button class="entry-submit" type="submit" disabled>模拟签到</button>
+  <div class="entry-note">头像与昵称仅用于本届年会</div>
+ </form>
+<section id="signed" hidden>
+<div class="entry-label"><div class="entry-line"></div>签到成功<div class="entry-line right"></div></div>
+<div class="entry-title">看见彼此</div>
+<picture-slot></picture-slot><div class="guest-name"></div>
+<div class="guest-number">来宾编号　<b id="number"></b></div>
+<div id="thanks"><div id="wishText"></div><div>欢迎入席，期待今晚与你相见</div></div>
+<button class="entry-submit" type="button" id="again">重新体验</button>
+</section>
+<p id="message" role="alert"></p>
+<div class="sim">小程序首屏预览 · 不提交签到<br>头像从本机选择，昵称及编号为模拟数据</div>
+</main>
+<script src="checkin-preview.js"></script></body></html>

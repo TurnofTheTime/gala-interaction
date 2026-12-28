@@ -29,7 +29,8 @@ document.body.insertAdjacentHTML(
 let partIndex = 0,
   photo = "",
   stamp = 0;
-S = { config: sample, env: "rehearsal", form: true, uploads: true, me: null };
+S = { config: sample, env: "rehearsal", form: true, uploads: true, me: null,
+  exampleProfile: true, wx: true, suggestion: "小满" };
 function instant(k, p, ms = 0) {
   L = S.live = { kind: k, phase: p, id: String(++stamp), due: ms ? Date.now() + ms : 0 };
   return L;
@@ -53,6 +54,7 @@ function enter(i) {
   guestTab = "home";
   window.scrollTo(0, 0);
   if (i === 0) {
+    drafts = {};
     S.me = null;
     instant("home", "idle");
   } else {
@@ -134,9 +136,12 @@ Object.assign(actions, {
   prev: () => enter(Math.max(0, partIndex - 1)),
   forward: () => enter((partIndex + 1) % chapters.length),
   join: (_, f) => {
+    if (f.querySelector("[data-portrait]")?.disabled) return;
     let fd = new FormData(f);
     if (!fd.get("name").trim()) return toast("请填写昵称");
     S.me = visitor(fd.get("name"));
+    if (drafts.avatar) S.me.avatar = drafts.avatar;
+    drafts = {};
     addWish(fd.get("wish"));
     instant("wall", "idle");
     redraw();

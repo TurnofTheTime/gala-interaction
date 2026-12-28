@@ -14,6 +14,58 @@ function guestPanel(view, html) {
     field.value = drafts[field.name] ?? "";
   }
 }
+// H5 rehearsal accepts a local picture. WeChat's native picker only runs in the mini program.
+function portraitOnTicket(value) {
+  return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value)
+    ? `<img class="pass-photo" src="${value}" alt="我的头像">` : "";
+}
+function showPortrait(form) {
+  const slot = form.querySelector("[data-portrait-preview]");
+  if (!slot) return;
+  const uri = drafts.avatar || "";
+  if (slot.dataset.ready === (uri ? "yes" : "no") &&
+      (!uri || slot.querySelector("img")?.getAttribute("src") === uri)) return;
+  slot.dataset.ready = uri ? "yes" : "no";
+  slot.innerHTML = portraitOnTicket(uri) || '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 39c0-8 7-13 16-13s16 5 16 13"/></svg>';
+  form.querySelector("[data-portrait-label]").textContent = uri ? "更换头像" : "选择头像";
+  form.querySelector("[data-act=clearPortrait]").hidden = !uri;
+}
+async function readPortrait(input) {
+  const form = input.form, file = input.files?.[0], state = drafts;
+  if (!file || !form || pending) return;
+  const submit = form.querySelector("button.gold");
+  input.value = "";
+  input.disabled = submit.disabled = true;
+  const clear = form.querySelector("[data-act=clearPortrait]");
+  clear.disabled = true;
+  try {
+    if (file.size > 9000000 || !/^image\/(jpeg|png|webp)$/.test(file.type))
+      throw Error("请选择 9 MB 以内的 JPG、PNG 或 WebP 图片");
+    const img = new Image();
+    const source = URL.createObjectURL(file);
+    try {
+      img.src = source;
+      await img.decode();
+      if (state !== drafts || !form.isConnected || S.me || !S.form) return;
+      const size = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff5e1";
+      ctx.fillRect(0,0,256,256);
+      ctx.drawImage(img, (img.naturalWidth-size)/2, (img.naturalHeight-size)/2, size,size,0,0,256,256);
+      state.avatar = canvas.toDataURL("image/jpeg",0.88);
+      showPortrait(form);
+    } finally { URL.revokeObjectURL(source); }
+  } catch (err) {
+    if (form.isConnected) toast(err.name==="Error" ? err.message : "无法读取头像，请重新选择或跳过");
+  } finally {
+    input.disabled = submit.disabled = clear.disabled = false;
+  }
+}
+document.addEventListener("change", e => {
+  if (role === "guest" && e.target.matches("input[data-portrait]")) readPortrait(e.target);
+});
 function guestRender() {
   const m = S.me,
     theme = S.config.theme;
@@ -49,22 +101,30 @@ function guestRender() {
     let expired = !S.form;
     let wx = S.wx
       ? S.suggestion
-        ? btn("使用微信昵称", "nickname", "link")
+        ? btn(S.exampleProfile ? "试填微信昵称" : "使用微信昵称", "nickname", "link")
         : `<a href="/wx/begin?env=${env}">使用微信昵称</a>`
-      : "";
+      : demo ? btn("试填示例昵称", "nickname", "link") : "";
     guestPanel(
       view,
       `<div class="invitation"><h1 class="${theme.title.length > 6 ? "long-title" : ""}">${h(theme.title)}</h1><p lang="en">Happy New Year</p></div>` +
         (expired
           ? '<div class="paper"><h2>请扫描大屏签到码</h2><p>签到码每分钟更新，请使用最新的二维码进入。</p></div>'
           : `<form class="paper" data-act="join">
-              <h2>晚宴签到</h2>
-              <label>来宾昵称 <i>必填</i>${wx}<input required maxlength="8" name="name" placeholder="请输入昵称，最多 8 字"></label>
+              <div class="admission-head">
+                <label class="portrait-pick">
+                  <input data-portrait type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择签到头像">
+                  <span data-portrait-preview></span><span class="portrait-edit" aria-hidden="true">＋</span>
+                </label>
+                <div><h2>晚宴签到</h2><small>签到后自动生成来宾编号</small></div>
+              </div>
+              <div class="portrait-ops"><button type="button" data-act="pickPortrait" class="link" data-portrait-label>选择头像</button><button type="button" data-act="clearPortrait" class="link" hidden>移除</button><small>选填，仅本人可见</small></div>
+              <label>昵称 ${wx}<input required maxlength="8" name="name" placeholder="${S.wx ? '使用微信昵称，或输入自己喜欢的昵称' : '输入喜欢的昵称，最多 8 字'}"></label>
               <label>新年祝福 <i>选填</i><textarea name="wish" rows="2" maxlength="20" placeholder="写给大家的一句话，最多 20 字"></textarea></label>
               <button class="gold">立即签到</button>
               <p>${!demo && !S.suggestion ? "正式签到需先验证微信身份" : "祝福通过审核后，将在现场大屏滚动展示"}</p>
             </form>`),
     );
+    if (!expired) showPortrait(view.querySelector("form"));
     return;
   }
   const interactive = ["opening", "draw", "rain", "quiz"].includes(L.kind);
@@ -150,7 +210,7 @@ function guestRender() {
     const onStage = L.kind === "home" ? "欢迎入席" : L.kind === "standby" ?
       labels[L.module] + "即将开始" : labels[L.kind] + (L.phase === "done" ? "已结束" : "");
     let panel = `<div class="arrival">
-        <p>新年晚宴　/　入场票</p><h1><i>№</i> ${pad(m.id)}</h1><h2>${h(m.name)}</h2>
+        <p>新年晚宴　/　入场票</p><h1><i>№</i> ${pad(m.id)}</h1><h2>${portraitOnTicket(m.avatar)}${h(m.name)}</h2>
       </div>
       <div class="paper lobby">
         <div class="split"><b>签到成功</b><small>${h(theme.date)}</small></div>
@@ -236,10 +296,15 @@ function openPacket(button) {
   };
 }
 Object.assign(actions, {
+  pickPortrait: (_, el) => el.form.querySelector("input[data-portrait]").click(),
+  clearPortrait: (_, el) => {
+    delete drafts.avatar;
+    showPortrait(el.form);
+  },
   souvenir: () => showSouvenir(),
   nickname: () => {
     const input = $('#guestview [name="name"]');
-    const nick = S.suggestion.trim();
+    const nick = (S.suggestion || (demo ? "小满" : "")).trim();
     const parts = typeof Intl.Segmenter==="function"
       ? Array.from(new Intl.Segmenter("zh",{granularity:"grapheme"}).segment(nick), part=>part.segment)
       : Array.from(nick);
@@ -255,10 +320,11 @@ Object.assign(actions, {
     }
   },
   join: async (_, f) => {
-    if (pending) return;
+    if (pending || f.querySelector("[data-portrait]")?.disabled) return;
     pending = true;
     try {
       let d = Object.fromEntries(new FormData(f));
+      if (drafts.avatar) d.avatar = drafts.avatar.split(",")[1];
       await send("join", d);
       drafts = {};
       if (d.wish && S.me?.posts[0]?.status === "rejected") {

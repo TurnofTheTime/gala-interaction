@@ -35,6 +35,7 @@ files = [
     "web/photo-wall.css", "web/photo-wall.js", "web/happy-dad.webp",
     "web/stage.js", "web/rain-curtain.js", "web/rain-needle.js", "web/rain-awards.js", "web/rain-awards.css",
     "web/guest.js",
+    "web/checkin-preview.html", "web/checkin-preview.js",
     "web/wish-stream.css", "web/wish-stream.js", "web/scan.css", "web/scan-controls.js",
     "web/presets.js", "web/presets.css",
     "web/index.html",

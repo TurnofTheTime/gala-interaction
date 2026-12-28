@@ -5,6 +5,7 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 paths = [
+    "微信签到首屏试用.html",
     "gala/warmup.json", *[f"gala/warmup-{i}.pack" for i in range(1, 7)],
     "使用与开发说明.md", "先看这里.html", "启动伙伴彩排.cmd", "可选-补充照片墙样片.cmd",
     "一键打包公网彩排.cmd", "tools/ecs-wheels.lock", ".gitattributes",

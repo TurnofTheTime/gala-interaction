@@ -2,10 +2,35 @@ const config = getApp().globalData;
 function notify(title) {
   wx.showToast({ title: String(title), icon: "none", duration: 2200 });
 }
+const AVATAR_LIMIT = 2 * 1024 * 1024;
+function readAvatar(filePath) {
+  return new Promise((resolve, reject) => {
+    const fs = wx.getFileSystemManager();
+    const fail = () => reject(Error("头像读取失败，请换一张或跳过"));
+    const tooLarge = () => reject(Error("头像超过 2 MB，请换一张或跳过"));
+    const read = () => fs.readFile({
+      filePath,
+      encoding: "base64",
+      success: ({ data }) => {
+        if (typeof data !== "string" || !data.length || data.length % 4) return fail();
+        const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+        if (data.length / 4 * 3 - padding > AVATAR_LIMIT) return tooLarge();
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return fail();
+        resolve(data);
+      },
+      fail,
+    });
+    if (typeof fs.getFileInfo === "function") {
+      fs.getFileInfo({ filePath, success: ({ size }) => size > AVATAR_LIMIT ? tooLarge() : read(), fail });
+    } else read();
+  });
+}
 Page({
   data: {
     env: config.env,
     draft: "",
+    avatarPath: "",
+    joining: false,
     status: "正在连接…",
     letters: ["A", "B", "C", "D"],
     packets: [],
@@ -13,10 +38,20 @@ Page({
     clock: 0,
   },
   async onLoad(options) {
+    this.ready = false;
+    this.unloaded = this.hidden = this.waiting = this.refreshAgain = false;
+    clearTimeout(this.timer);
+    this.stopRain();
+    this.tag = "";
+    this.setData({
+      status: "正在连接…", avatarPath: "", joining: false, draft: "", m: null, s: null, r: null,
+      closed: "", active: false, no: "", amount: "0.00", clock: 0, won: false,
+    });
     this.slot = "guest-" + config.env + "-" + config.origin;
     this.lane = 0;
     this.serial = 0;
-    this.pending = new Set();
+    // A rescan can replace the registration even when the cached session is unchanged.
+    const scan = this.pending = new Set();
     this.session = wx.getStorageSync(this.slot);
     if (!config.origin) return this.setData({ status: "请先配置活动服务地址" });
     try {
@@ -29,14 +64,18 @@ Page({
       if (ticket) {
         if (!/^[a-f0-9]{30}$/.test(ticket)) throw Error("签到码无效，请重新扫码");
         const { code } = await new Promise((resolve, reject) => wx.login({ success: resolve, fail: reject }));
-        this.save((await this.request("mini", { code, ticket })).session);
+        if (this.unloaded || scan !== this.pending) return;
+        const result = await this.request("mini", { code, ticket });
+        if (this.unloaded || scan !== this.pending) return;
+        this.save(result.session);
       }
       if (this.unloaded) return;
       if (!this.session) throw Error("请扫描大屏签到码");
       this.ready = true;
       this.poll();
     } catch (e) {
-      this.setData({ status: e.message || "连接失败，请重新扫码" });
+      if (!this.unloaded && scan === this.pending)
+        this.setData({ status: e.message || "连接失败，请重新扫码" });
     }
   },
   save(key) {
@@ -109,11 +148,12 @@ Page({
       if (force) this.refreshAgain = true;
       return;
     }
+    const scan = this.pending;
     this.waiting = true;
     try {
       const session = this.session;
       const s = await this.request("state", undefined, false, this.tag ? "&tag=" + encodeURIComponent(this.tag) : "");
-      if (this.hidden || this.unloaded || session !== this.session || this.refreshAgain) return;
+      if (scan !== this.pending || this.hidden || this.unloaded || session !== this.session || this.refreshAgain) return;
       if (s.same) {
         const clock = this.clockAt(this.data.r, s.time);
         if (clock !== this.data.clock) this.setData({ clock });
@@ -126,11 +166,12 @@ Page({
         this.stopRain();
         this.save("");
         this.setData({
-          m: null, s: null, r: null, draft: "", closed: "", active: false,
+          m: null, s: null, r: null, draft: "", avatarPath: "", joining: false, closed: "", active: false,
           no: "", amount: "0.00", clock: 0, won: false, status: "请重新扫描大屏二维码",
         });
         return;
       }
+      if (m && m.avatar && !/^data:image\/jpeg;base64,/.test(m.avatar)) delete m.avatar;
       const interactive = ["draw", "opening", "quiz", "rain"].includes(s.live.kind);
       const keep = !interactive && m && this.data.m && m.id === this.data.m.id && previous &&
         (previous.kind!=="rain" || (s.rainReset||0)===(this.data.s.rainReset||0)) &&
@@ -147,21 +188,24 @@ Page({
         s: { config: { theme: { title: s.config.theme.title } }, uploads: s.uploads, rainReset: s.rainReset || 0 },
         r,
         m: m || null,
+        ...(m && (this.data.joining || this.data.avatarPath) ? { joining: false, avatarPath: "" } : {}),
         active: !!active,
         status: !m && !s.form ? "请重新扫描大屏二维码" : "",
         won: m && r.kind === "draw" && r.shown ? r.shown.includes(m.id) : false,
         amount: keep ? this.data.amount : m ? (m.money / 100).toFixed(2) : "0.00",
-        no: m ? ("00" + m.id).slice(-3) : "",
+        no: m ? String(m.id).padStart(3, "0") : "",
         clock,
       });
       this.updateRain(r, m);
     } catch (e) {
+      if (scan !== this.pending) return;
       this.tag = "";
       if (!this.unloaded) {
         this.stopRain();
         this.setData({ status: e.message });
       }
     } finally {
+      if (scan !== this.pending) return;
       this.waiting = false;
       const retry = this.refreshAgain;
       this.refreshAgain = false;
@@ -176,11 +220,12 @@ Page({
     const session = this.session;
     const run = this.data.r.id;
     const key = run + "/" + data.op + "/" + (data.packet || "");
-    if (this.pending.has(key)) return;
-    this.pending.add(key);
+    const scan = this.pending;
+    if (scan.has(key)) return;
+    scan.add(key);
     try {
       const result = await this.request("do", Object.assign({ run }, data));
-      if (this.unloaded || session !== this.session) return;
+      if (this.unloaded || scan !== this.pending || session !== this.session) return;
       if (result.session) this.save(result.session);
       if (data.op === "claim") {
         const { r, m } = this.data;
@@ -195,14 +240,43 @@ Page({
       }
       this.poll(true);
     } catch (e) {
-      if (!this.unloaded && !this.hidden && session === this.session && (data.op !== "claim" || run === this.data.r?.id))
+      if (!this.unloaded && !this.hidden && scan === this.pending && session === this.session && (data.op !== "claim" || run === this.data.r?.id))
         notify(e.message);
     } finally {
-      this.pending.delete(key);
+      scan.delete(key);
     }
   },
-  join(e) {
-    this.action({ op: "join", name: e.detail.value.name, wish: e.detail.value.wish });
+  chooseAvatar(e) {
+    if (!this.ready || this.unloaded || this.data.m || this.data.joining) return;
+    const path = e.detail && e.detail.avatarUrl;
+    if (!path) return;
+    // WeChat provides a local temp path. DevTools represents it as http://tmp/…
+    if (typeof path !== "string" || !/^(?:wxfile:\/\/|https?:\/\/tmp\/|\/tmp\/)/.test(path))
+      return notify("请选择微信头像或跳过");
+    this.setData({ avatarPath: path });
+  },
+  clearAvatar() {
+    if (!this.unloaded && !this.data.joining) this.setData({ avatarPath: "" });
+  },
+  async join(e) {
+    if (!this.ready || this.hidden || this.unloaded || !this.data.r || this.data.joining || this.data.m) return;
+    // The nickname control can clear a rejected value. Only trust the current form submission.
+    const values = e.detail.value;
+    const name = (values.name || "").trim();
+    if (!name || Array.from(name).length > 8) return notify("请选择或填写 1 至 8 字昵称");
+    const payload = { op: "join", name, wish: (values.wish || "").trim() };
+    const scan = this.pending, session = this.session, path = this.data.avatarPath;
+    const current = () => !this.unloaded && scan === this.pending && session === this.session && !this.data.m;
+    this.setData({ joining: true });
+    try {
+      if (path) payload.avatar = await readAvatar(path);
+      if (current() && !this.hidden && path === this.data.avatarPath) await this.action(payload);
+    } catch (err) {
+      if (current() && !this.hidden) notify(err.message || "请重新选择头像或跳过");
+    } finally {
+      // Successful registration changes the session. Wait for its first profile before unlocking.
+      if (current()) this.setData({ joining: false });
+    }
   },
   type(e) {
     this.setData({ draft: e.detail.value });
