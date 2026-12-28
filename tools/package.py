@@ -5,6 +5,7 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 paths = [
+    "gala/warmup.json", *[f"gala/warmup-{i}.pack" for i in range(1, 7)],
     "使用与开发说明.md", "先看这里.html", "启动伙伴彩排.cmd", "可选-补充照片墙样片.cmd",
     "一键打包公网彩排.cmd", "tools/ecs-wheels.lock", ".gitattributes",
     "签到祝福-60人动态试映.mp4", "签到祝福-60人离线试映.html", "签到祝福-祝福云.mp4", "自主测试反馈.html",

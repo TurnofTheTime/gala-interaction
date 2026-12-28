@@ -256,3 +256,26 @@ body.admin {
 @media (max-width: 480px) {
   .admin .reset-zone button, .admin #factory-reset .switch-actions button { flex: 1 1 auto; min-height: 44px }
 }
+
+.admin #tools .pack-controls {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.admin .pack-controls small { display: block; margin-top: 3px }
+.admin .pack-controls button { flex-shrink: 0 }
+.admin .pack-controls .pack-hint { color: var(--gold) }
+.admin .pack-controls [data-act=useTestPack], .admin .pack-active {
+  background: #453427;
+  border-color: #7e5d3e;
+  color: var(--gold);
+}
+.admin .pack-active { margin-right: 4px; white-space: nowrap }
+@media (max-width: 540px) {
+  .admin #tools .pack-controls { flex-direction: column; align-items: stretch }
+  .admin #tools .pack-controls button { min-height: 44px }
+}

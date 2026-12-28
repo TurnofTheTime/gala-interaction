@@ -137,6 +137,55 @@ async function finishAndSwitch(keepResult) {
 
 // The old seven-second opening remains readable in saved shows.
 function operatorMenu() { return S.config.order.filter(k => k !== "opening"); }
+function packBlocker() {
+  if (!demo || !S?.testPack) return "仅彩排场可以切换测试数据";
+  if (S.auto) return "请先点击「接管演示」，再结束当前环节";
+  if (L.pause || L.resume) return "请先恢复暂停的画面";
+  if (busy()) return "请先结束当前环节，再切换测试数据";
+  return "";
+}
+function canSyncRehearsal() {
+  return !demo && !!S?.source && !S.testPack?.active;
+}
+function hostTools() {
+  const archive = btn("下载档案", "export");
+  if (!demo) {
+    const sync = canSyncRehearsal();
+    return `<div><h3>正式场</h3><small>${sync ? "正式数据独立保存" : "彩排配置暂不可同步"}</small></div>
+      <div class="row">${sync ? btn("同步彩排配置", "compare") : ""}${btn("恢复配置", "compare", "", "backup")}${archive}</div>`;
+  }
+  const pack = S.testPack;
+  const hint = packBlocker();
+  const summary = pack?.active
+    ? "原彩排已暂存。退出后恢复原彩排，本次测试的更改会清除。"
+    : pack ? `${h(pack.people)} 位模拟来宾 · ${h(pack.wishes)} 条祝福 · ${h(pack.photos)} 张照片。切入后播放签到祝福，原彩排会保留。` : "";
+  return `<div><h3>彩排工具</h3><small>虚拟来宾与真机可同时参与</small></div>
+    <div class="row">${btn("＋ 虚拟来宾", "seed")}${btn(S.auto ? "接管演示" : "自动演示", "simple", S.auto ? "lit" : "", S.auto ? "manual" : "auto")}
+      ${busy() ? btn("模拟参与", "simple", "", "bots") : ""}${pack?.active ? "" : btn("重置彩排", "reset", "plain")}${archive}</div>
+    ${pack ? `<section class="pack-controls" aria-label="测试数据">
+      <div><b>${pack.active ? "测试数据使用中" : "独立测试"}</b><small>${summary}</small>
+        ${hint ? `<small class="pack-hint">${hint}</small>` : ""}</div>
+      ${pack.active ? btn("退出测试数据", "leaveTestPack") : btn("使用测试数据", "useTestPack")}
+    </section>` : ""}`;
+}
+function leaveTestPack() {
+  const hint = packBlocker();
+  if (hint) return toast(hint);
+  if (!S.testPack.active) return toast("已恢复原彩排");
+  modal("退出测试数据", `
+    <p>退出后将恢复进入测试前的彩排。本次测试中的签到、投稿、中奖记录、红包账本和设置变更都会清除。需要保留测试记录时，请先下载档案。</p>
+    <div class="switch-actions">${btn("下载档案", "export")}${btn("取消", "close")}${btn("确认退出", "confirmLeaveTestPack", "danger", S.rev)}</div>`);
+}
+async function switchTestPack(leave, rev) {
+  const hint = packBlocker();
+  if (hint || leave !== S?.testPack?.active || (leave && String(S.rev) !== rev)) {
+    if (leave) dialog.close();
+    return toast(hint || "彩排状态已变化，请核对后重试");
+  }
+  if (leave) dialog.close();
+  if (leave) await send("leaveTestPack", { confirm: true }, "已退出测试数据，原彩排已恢复");
+  else await send("useTestPack", {}, "已切换到测试数据，原彩排已暂存");
+}
 function hostRender() {
   const onAir = L.module || (L.kind==="intro" ? "draw" : L.kind);
   if (S.config.order.includes(onAir)) chosen=onAir;
@@ -162,7 +211,7 @@ function hostRender() {
   replace($("#monitor-title"), projectionMonitor());
   replace(
     $("#counts"),
-    `<strong>${S.count}</strong> 人已签到　 <b>${S.posts.filter((x) => x.status === "approved" && x.kind === "wish").length}</b> 条祝福 ${moderationSummary()}`,
+    `${demo && S.testPack?.active ? '<span class="badge pack-active">测试数据</span> ' : ""}<strong>${S.count}</strong> 人已签到　 <b>${S.posts.filter((x) => x.status === "approved" && x.kind === "wish").length}</b> 条祝福 ${moderationSummary()}`,
   );
   replace(
     $("#queue"),
@@ -255,10 +304,7 @@ function hostRender() {
   const status = sameRound || onWall ? "正在大屏展示" : L.kind==="standby" ? "准备中" : chosen==="home" ? "欢迎来宾" : "项目设置";
   replace($("#desk"), `<div class="kicker">${status}</div><h2>${icon(chosen)} ${labels[chosen]}</h2>
     <div class="optionset">${prompt}</div>${guidance ? `<small>${guidance}</small>` : ""}`);
-  replace(
-    $("#tools"),
-    `<div><h3>${demo ? "彩排工具" : "正式场"}</h3><small>${demo ? "虚拟来宾与真机可同时参与" : "正式数据独立保存"}</small></div><div class="row">${demo ? btn("＋ 虚拟来宾", "seed") + btn(S.auto ? "接管演示" : "自动演示", "simple", S.auto ? "lit" : "", S.auto ? "manual" : "auto") + (busy() ? btn("模拟参与", "simple", "", "bots") : "") + btn("重置彩排", "reset", "plain") : btn("同步彩排配置", "compare") + btn("恢复配置", "compare", "", "backup")}${btn("下载档案", "export")}</div>`,
-  );
+  replace($("#tools"), hostTools());
   replace(
     $("#recent"),
     `<article><div class="split"><h3>最近投稿</h3>${btn("查看全部 →", "people", "plain")}</div>${
@@ -420,7 +466,7 @@ function settings() {
  <h3>外部服务</h3><p>微信网页授权　${S.wx ? "已配置，待验证" : "未配置"}<br>DeepSeek　${S.ai ? "已配置，待验证" : "未配置"}<br>祝福审核　${demo ? "模拟规则，输入“违规测试”可试退回" : "通过接口后自动上墙"}<br>图片　${S.photoAuto ? "本机审核服务已配置，存疑时人工复核" : "等待人工复核"}<br>现金转账　未启用</p>${!demo ? btn("清除正式场数据", "clear", "danger") : ""}
  <section class="reset-zone" aria-label="数据安全">
    <h3>数据安全</h3>
-   <p>完全重置会清空${resetScope()}的全部活动数据及配置。请先按场次导出要保留的档案。</p>
+   <p>完全重置会清空${resetScope()}的全部活动数据及配置。${S.testPack?.active ? "暂存的原彩排也会清除。" : ""}请先按场次导出要保留的档案。</p>
    <div class="row">${btn("导出当前场档案", "export")}${btn("完全重置", "factoryReset", "danger")}</div>
  </section>`,
   );
@@ -434,6 +480,7 @@ function factoryReset() {
       <div class="reset-warning">
         <strong>${resetScope()}将恢复初始状态，此操作无法撤销。</strong>
         <p>所有来宾身份、签到、祝福、照片、上传素材、中奖记录、答题成绩和红包账本都会清空。主题和活动预设将恢复默认值。</p>
+        <p>完全重置也会清除测试期间暂存的原彩排，无法再通过退出测试恢复。</p>
         <p>所有登录和投屏授权都会失效。管理员账号和密码、部署设置、历史备份及已导出文件保留。</p>
       </div>
       <p>请先结束各场正在进行或暂停的环节，停止自动演示。</p>
@@ -504,6 +551,7 @@ async function confirmFactoryReset(_, f) {
   }
 }
 function compare(t) {
+  if (t !== "backup" && !canSyncRehearsal()) return toast("彩排配置暂不可同步");
   picked = t === "backup" ? S.backup : S.source;
   if (!picked) return toast("尚无配置备份");
   modal(
@@ -592,8 +640,13 @@ Object.assign(actions, {
     let n = prompt("增加多少位虚拟来宾？", "30");
     if (n) return send("seed", { count: Number(n) });
   },
-  reset: () =>
-    confirm("重置彩排？将清除模拟来宾、照片和所有彩排结果，保留配置。") && send("reset", { confirm: true }),
+  useTestPack: () => switchTestPack(false),
+  leaveTestPack,
+  confirmLeaveTestPack: rev => switchTestPack(true, rev),
+  reset: () => {
+    if (S.testPack?.active) return toast("请先退出测试数据");
+    if (confirm("重置彩排？将清除模拟来宾、照片和所有彩排结果，保留配置。")) return send("reset", { confirm: true });
+  },
   clear: async () => {
     if (
       confirm("请确认已导出并完成对账，清除后无法恢复。") &&
@@ -612,6 +665,7 @@ Object.assign(actions, {
   confirmFactoryReset,
   compare,
   sync: async (t, f) => {
+    if (t !== "backup" && !canSyncRehearsal()) return toast("彩排配置暂不可同步");
     if (!confirm("确认覆盖选中配置？请再次核对预算。")) return;
     await send(
       t === "backup" ? "restore" : "sync",

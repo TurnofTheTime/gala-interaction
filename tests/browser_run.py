@@ -13,7 +13,7 @@ async def go():
     test = next(
         (
             key
-            for key in ("opening", "scan", "rain_time", "orbit", "cinema", "switch", "preview", "auto", "guest_flow", "moderation", "projection", "budget", "rundown", "presets")
+            for key in ("opening", "scan", "rain_time", "orbit", "cinema", "switch", "preview", "auto", "guest_flow", "moderation", "projection", "budget", "rundown", "presets", "warmup")
             if "--" + key in sys.argv
         ),
         "browser",

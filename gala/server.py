@@ -22,6 +22,7 @@ from PIL import Image, ImageOps
 import qrcode
 from .config import check, now, uid, Rule, word
 from .engine import Room, database, pack, newroom
+from . import rehearsal_pack
 from .wechat import WechatNames
 from .archive import archive, book, questions
 from .photo_review import configured_endpoint, moderate_photos
@@ -274,10 +275,13 @@ class Service:
     def state_tag(self, room, role, who, form):
         env = room.env
         if role != "guest":
-            return f"{self.epoch}.{role}.{room.version}.{self.ticket(env)}"
+            tag = f"{self.epoch}.{role}.{room.version}.{self.ticket(env)}"
+            if role == "admin" and not room.demo:
+                tag += f'.{self.admission_epoch["rehearsal"]}'
+            return tag
         public = room.version - self.private_writes[env]
         private = self.guest_changes[env].get(who, 0)
-        return f"{self.epoch}.{env}.{public}.{who}.{private}.{bool(form)}"
+        return f"{self.epoch}.{env}.{self.admission_epoch[env]}.{public}.{who}.{private}.{bool(form)}"
 
     def enter(self, r):
         tok = self.ticket(r.env)
@@ -407,7 +411,8 @@ class Service:
         with self.db:
             for table in tables:
                 if self.rehearsal_only:
-                    self.db.execute(f"DELETE FROM {table} WHERE env='rehearsal'")
+                    self.db.execute(f"DELETE FROM {table} WHERE env IN ('rehearsal',?)",
+                                    (rehearsal_pack.SAVED,))
                 else:
                     self.db.execute(f"DELETE FROM {table}")
 
@@ -456,6 +461,7 @@ class Service:
                 return web.Response(text=self.cloud_page, content_type="text/html")
         check(env in ROOMS, "场次不存在")
         r = self.rooms[env]
+        admission = self.admission_epoch[env]
         post = req.method == "POST"
         if path == "/gala-worker.js":
             return web.FileResponse(WEB / "worker.js")
@@ -565,6 +571,7 @@ class Service:
         projection = self.projections[env]
         if post and path == "/api/projection":
             body = await req.json()
+            check(admission == self.admission_epoch[env], "画面已切换，请重新同步")
             check(self.identity(req, r, role) == identity, "登录或展示授权已过期")
             if host:
                 projection.assign(body)
@@ -602,12 +609,15 @@ class Service:
             else:
                 data.update(url=self.enter(r), prizeAsset=r.prize_media)
             if host:
+                testing = bool(self.rooms["rehearsal"].s.get("testPack"))
                 data.update(
                     ai=bool(self.key),
                     photoAuto=bool(self.photo_review) and not r.demo,
                     wx=bool(self.wx),
-                    source=self.rooms["rehearsal"].sync_config() if not r.demo else None,
+                    source=self.rooms["rehearsal"].sync_config() if not r.demo and not testing else None,
                 )
+                if r.demo:
+                    data["testPack"] = rehearsal_pack.summary(testing)
             return json_out(data)
         if path == "/api/screen" and post and host:
             return json_out(dict(token=self.token(env, "screen", "display", 21600)))
@@ -650,6 +660,7 @@ class Service:
                 raw = await asyncio.to_thread(archive, Room(memory, env))
             finally:
                 memory.close()
+            check(admission == self.admission_epoch[env], "彩排已切换，请重新导出")
             check(self.identity(req, r, "admin"), "登录已失效，请重新登录")
             return web.Response(body=raw, content_type="application/zip")
         if path == "/api/template" and host:
@@ -716,20 +727,24 @@ class Service:
                     r.post(0 if host else who, "photo", key)
 
             # Upload decoding may outlive a rehearsal reset and guest number reuse.
+            check(admission == self.admission_epoch[env], "彩排已切换，请重新上传")
             check(self.identity(req, r, role) == identity, "会话已失效，请重新进入")
             r.transaction(save)
             return json_out({"key": key})
         check(path == "/api/do")
         body = await req.json()
+        check(admission == self.admission_epoch[env], "场次已切换，请刷新后重试")
         check(self.identity(req, r, role) == identity, "会话已失效，请重新进入")
         r.tick()
         if host:
             r.transaction(r.control, body, control=True)
-            if body["op"] in ("reset", "clear"):
+            if body["op"] in ("reset", "clear", "useTestPack", "leaveTestPack"):
                 self.admission_epoch[env] += 1
                 self.guest_changes[env].clear()
                 self.private_writes[env] = 0
-                projection.clear()
+                r.last_hit.clear()
+                if body["op"] in ("reset", "clear"):
+                    projection.clear()
             return json_out({"rev": r.s["rev"]})
         check(role == "guest", "仅限来宾")
         op = body["op"]

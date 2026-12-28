@@ -7,7 +7,7 @@ import random
 import secrets
 import sqlite3
 from .config import DEFAULT, Rule, check, word, uid, now, num, setting
-from . import program
+from . import program, rehearsal_pack
 
 RAIN_PREP_SECONDS = 5
 RAIN_SECONDS = 30
@@ -713,6 +713,9 @@ class Room:
             check(d.get("confirm") is True, "请二次确认")
         if k in ("transition", "start", "auto", "manual", "cut", "end"):
             s.pop("autoError", None)
+        if k in ("useTestPack", "leaveTestPack"):
+            check(k == "useTestPack" or d.get("confirm") is True, "请确认退出测试数据")
+            return rehearsal_pack.switch(self, k == "useTestPack", newroom)
         if k == "transition":
             # Finish and switch in the same transaction. If the target is not
             # ready, roll back both the state and the archived results.
@@ -820,6 +823,7 @@ class Room:
         elif k == "resetRain":
             self.reset_rain(d.get("clearPlan", False))
         elif k in ("clear", "reset"):
+            check(not self.s.get("testPack"), "请先退出测试数据，恢复原彩排")
             check(
                 (self.demo and k == "reset")
                 or (
@@ -845,7 +849,12 @@ class Room:
                 not self.demo and not self.busy() and not s["redraw"],
                 "仅正式场空闲时可导入",
             )
-            source = s["backup"] if k == "restore" else Room(self.db, "rehearsal").sync_config()
+            if k == "restore":
+                source = s["backup"]
+            else:
+                rehearsal = Room(self.db, "rehearsal")
+                check(not rehearsal.s.get("testPack"), "测试数据不能同步至正式场")
+                source = rehearsal.sync_config()
             check(source and d["source"] == source, "来源配置已更新，请重新比对")
             s["backup"] = deepcopy(self.cfg)
             keys = d["keys"]
