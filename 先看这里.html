@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#480f11">
+  <title>看见彼此 · 年会互动台离线场刊</title>
+  <style>
+    :root {
+      --paper:#f8f1e2; --ink:#361b17; --wine:#821e1b; --muted:#6d5345;
+      --rule:#d8c5ac; --gold:#efc58d; --cream:#fff1d5;
+      --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",SimSun,serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+    h1,h2,h3,p,figure{margin:0}
+    a{color:inherit;text-decoration:none}
+    :focus-visible{outline:3px solid #bf6828;outline-offset:5px}
+    ::selection{background:#ffd59d;color:#3c140e}
+    img{display:block;max-width:100%}
+    .wrap{width:min(1160px,88%);margin:auto}
+    .mast{background:#390d0e;color:var(--cream)}
+    .bar,.nav,.brand,.actions,.head,.pair,.linkline,.end{display:flex;align-items:center}
+    .bar,.head,.linkline,.end{justify-content:space-between}
+    .bar{min-height:71px;gap:20px}
+    .brand{gap:14px;font:700 17px/1.4 var(--serif);letter-spacing:.13em}
+    .brand svg{width:35px;height:28px;color:var(--gold)}
+    .nav{gap:clamp(20px,3vw,50px);font-size:14px;letter-spacing:.06em}
+    .nav a{padding:12px 0}
+    .nav a:hover,.ghost:hover{color:#fac27a}
+    .cover{position:relative;isolation:isolate;background:#4f0e11;color:var(--cream);border-block:1px solid #d1945244}
+    .cover:before{content:"";position:absolute;inset:0;z-index:-1;background:
+        linear-gradient(90deg,#4f0e11 0%,#4f0e11 23%,transparent 56%),
+        url("web/lamp.png") right max(0px,calc((100vw - 1480px) / 2)) center / auto 110% no-repeat}
+    .cover:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:7px;
+      background:repeating-linear-gradient(90deg,transparent 0 10px,var(--paper) 10px 21px,transparent 21px 25px)}
+    .intro{padding-block:clamp(55px,6vw,92px) clamp(68px,7vw,102px)}
+    .line{display:flex;align-items:center;gap:15px;font-size:14px;color:var(--gold);letter-spacing:.23em}
+    .line:before{content:"";width:41px;height:1px;background:currentColor}
+    h1{margin:22px 0 18px;font:700 clamp(63px,7.2vw,111px)/1.12 var(--serif);letter-spacing:.08em}
+    .lead{font:normal clamp(17px,1.6vw,23px)/1.7 var(--serif);letter-spacing:.09em;color:#f4d5af}
+    .actions{margin-top:34px;gap:28px}
+    .primary,.ghost{display:inline-flex;align-items:center;gap:14px;min-height:50px}
+    .primary{background:#f5d29b;color:#561314;padding:0 24px;font-weight:700;letter-spacing:.06em}
+    .primary:hover{background:#ffe7bb}
+    .play{border:6px solid transparent;border-left:9px solid;border-right:0}
+    .ghost{font-size:15px;gap:8px}
+    .note{padding:20px 0 21px;display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--muted)}
+    .note b{color:var(--wine);letter-spacing:.1em;white-space:nowrap}
+    section{padding:48px 0 52px;scroll-margin-top:12px}
+    .head{align-items:baseline;gap:10px 28px;flex-wrap:wrap;margin-bottom:26px}
+    h2{font:700 clamp(27px,2.8vw,36px)/1.3 var(--serif);letter-spacing:.08em}
+    .head small{font:italic 20px Georgia,serif;color:var(--wine);padding-right:15px;letter-spacing:.01em}
+    .head p,.copy p,.frame p,.archive p{font-size:14px;color:var(--muted)}
+    .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.3vw,33px)}
+    .frame{display:block}
+    .still{position:relative;overflow:hidden;background:#44110e;aspect-ratio:16/9}
+    .still img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+    .frame:hover img,.frame:focus-visible img{transform:scale(1.035)}
+    .frame h3,.copy h3{font:700 23px/1.4 var(--serif);letter-spacing:.05em}
+    .frame h3{margin:18px 0 7px}
+    .linkline:after,.pair:after,.links a:after{content:"↗";color:var(--wine);font:normal 21px/1 Georgia,serif;flex:none}
+    .frame:hover h3,.pair:hover h3,.links a:hover{color:var(--wine);text-decoration:underline;text-underline-offset:5px}
+    .twins{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;border-block:1px solid var(--rule)}
+    .twins section{padding-bottom:36px}
+    .pair{border-top:1px solid var(--rule);padding:20px 0;gap:20px}
+    .thumb{width:105px;aspect-ratio:1.28;object-fit:cover;flex:none;background:#3a1312}
+    .packet{object-fit:contain;padding:6px;background:#4d1313}
+    .copy{flex:1}
+    .copy h3{font-size:21px;margin-bottom:4px}
+    .sound{display:flex;align-items:center;justify-content:center;gap:4px}
+    .sound i{height:18%;width:3px;background:var(--gold)}
+    .sound i:nth-child(2n){height:36%}
+    .sound i:nth-child(3n){height:54%}
+    .sound i:nth-child(5n){height:73%}
+    .archive{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+    .archive h3{font:700 22px/1.5 var(--serif);margin-bottom:6px}
+    .links{margin-top:15px}
+    .links a{display:flex;gap:14px;padding:12px 0;align-items:center;border-top:1px solid var(--rule);font-size:15px}
+    .links a:after{font-size:17px}
+    .links span{margin-left:auto;font:13px/1.4 Georgia,serif;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+    footer{background:#390d0e;color:var(--gold)}
+    .end{padding:26px 0;font-size:14px;gap:14px}
+    .end a{color:var(--cream);white-space:nowrap}
+    @media(min-width:1600px){
+      .cover:before{inset:0 auto;width:1500px;left:50%;transform:translateX(-50%);background-position:0, right center;
+        mask-image:linear-gradient(90deg,black 0%,black 84%,transparent)}
+    }
+    @media(max-width:1020px){
+      .cover:before{background-position:0, right -65px center}
+      .twins{column-gap:4%}
+      .pair{gap:13px}
+      .thumb{width:80px}
+    }
+    @media(max-width:800px){
+      .wrap{width:90%}
+      .bar{min-height:62px}
+      .brand{font-size:15px;gap:9px}
+      .nav{gap:17px;font-size:13px}
+      .cover:before{background-position:0, right -105px center;background-size:auto,auto 100%}
+      .twins,.archive{grid-template-columns:1fr;gap:0}
+      .twins section+section{padding-top:0}
+      .archive article+article{margin-top:30px}
+      .thumb{width:100px}
+      .pair{gap:18px}
+      .scenes{grid-template-columns:1fr}
+      .frame{display:grid;grid-template-columns:43% 1fr;gap:0 24px;align-content:center}
+      .still{grid-row:span 2}
+      .frame h3{margin:0 0 8px;align-self:end}
+    }
+    @media(max-width:650px){
+      .bar{display:block;padding-top:17px}
+      .brand{justify-content:center;letter-spacing:.15em}
+      .brand svg{width:28px}
+      .nav{justify-content:space-around;margin-top:3px;font-size:14px}
+      .cover:before{background:
+          linear-gradient(0deg,#4f0e11 0%,#4f0e11 31%,transparent 60%),
+          url("web/lamp.png") right -3vw top -1vw / 126% auto no-repeat}
+      .intro{padding:clamp(144px,48vw,260px) 0 40px}
+      .line{font-size:12px;gap:9px}
+      .line:before{width:25px}
+      h1{font-size:clamp(48px,14.5vw,77px);margin:12px 0}
+      .lead{font-size:16px;letter-spacing:.03em}
+      .actions{margin-top:21px;gap:22px}
+      .primary{padding:0 18px;gap:10px}
+      .ghost{font-size:14px;gap:6px}
+      .note{display:block;padding-block:17px;font-size:13px}
+      .note b{display:block;margin-bottom:3px}
+      section{padding-block:32px}
+      .head{display:block;margin-bottom:19px}
+      .head small{font-size:18px;padding-right:10px}
+      .head p{margin-top:5px;font-size:13px}
+      .scenes{gap:29px}
+      .frame{display:block}
+      .frame h3{font-size:22px;margin:12px 0 4px}
+      .thumb{width:24vw;max-width:103px}
+      .pair{padding:16px 0;gap:12px}
+      .copy h3{font-size:19px}
+      .copy p{font-size:13px}
+      .twins section{padding-bottom:20px}
+      .links a{gap:8px;font-size:14px}
+      .links span{font-size:12px}
+      .end{font-size:12px}
+    }
+    @media(prefers-reduced-motion:reduce){.still img{transition:none}.frame:hover img,.frame:focus-visible img{transform:none}}
+  </style>
+</head>
+<body id="top">
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="2" width="38" height="26" rx="2"/>
+          <path d="M8 2v26M32 2v26M3 7h3M3 12h3M3 18h3M3 23h3M34 7h3M34 12h3M34 18h3M34 23h3"/>
+          <path fill="currentColor" d="M20 7q1.2 7 8 8-6.8 1-8 8-1.2-7-8-8 6.8-1 8-8Z"/>
+        </svg>
+        开心老爸 · 喜乐娃教育
+      </div>
+      <nav class="nav" aria-label="场刊目录">
+        <a href="#stage">大屏</a><a href="#guest">来宾</a><a href="#crew">控场</a><a href="#films">样片</a>
+      </nav>
+    </div>
+    <div class="cover">
+      <div class="wrap intro">
+        <p class="line">新年晚宴　离线场刊</p>
+        <h1>看见彼此</h1>
+        <p class="lead">从第一位来宾的名字亮起，到全场揭晓。</p>
+        <div class="actions">
+          <a class="primary" href="签到迎宾-合屏试映.html"><i class="play" aria-hidden="true"></i>从签到开始</a>
+          <a class="ghost" href="手机体验.html">体验来宾端 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="note">
+      <b>试映须知</b>
+      <p>请先完整解压，再用浏览器打开本页。试映使用模拟名单和金额，画面中的二维码仅供示意。多人联动请启动年会互动台，从管理台开启大屏。</p>
+    </div>
+    <section id="stage" aria-labelledby="stage-title">
+      <div class="head">
+        <h2 id="stage-title"><small>01</small>大屏试映</h2>
+        <p>点击画面进入，建议横屏观看。用浏览器返回键回到场刊。</p>
+      </div>
+      <div class="scenes">
+        <a class="frame" href="签到迎宾-合屏试映.html">
+          <figure class="still"><img src="签到迎宾-合屏预览.png" width="1440" height="810" alt="来宾名字亮起，祝福从胶片上方飘过"></figure>
+          <h3 class="linkline">签到迎宾</h3>
+          <p>选「从空场看」，再试「60 人同到」，看看名字和祝福如何依次上屏。</p>
+        </a>
+        <a class="frame" href="四轨抽奖体验.html">
+          <figure class="still"><img src="三维抽奖预览.png" width="1600" height="900" alt="四道红金胶片上的来宾名牌"></figure>
+          <h3 class="linkline">四轨抽奖</h3>
+          <p>打开「奖项设置」，改一改奖名和人数，再看中奖票从轨道飞向舞台中央。</p>
+        </a>
+        <a class="frame" href="红包雨大屏试映.html">
+          <figure class="still"><img src="红包雨倒计时.png" width="1280" height="720" alt="唱片金针与红包雨倒计时"></figure>
+          <h3 class="linkline">红包雨与揭榜</h3>
+          <p>一轮约 45 秒。按数字 4 重看红包雪，按 5 看倒序揭榜，按空格暂停。</p>
+        </a>
+      </div>
+    </section>
+    <div class="twins">
+      <section id="guest" aria-labelledby="guest-title">
+        <div class="head"><h2 id="guest-title"><small>02</small>来宾体验</h2></div>
+        <a class="pair" href="手机体验.html">
+          <img class="thumb" loading="lazy" src="来宾端预览.png" alt="">
+          <div class="copy"><h3>用手机走一遍</h3><p>填个昵称入场，用底部菜单切换答题、上传照片和查看记录等环节。</p></div>
+        </a>
+        <a class="pair" href="手机红包雨试玩.html">
+          <img class="thumb packet" loading="lazy" src="web/envelope.png" alt="">
+          <div class="copy"><h3>点红包试玩</h3><p>点按飘落的红包，看看手气。点右上角「重新试玩」再来一轮。</p></div>
+        </a>
+        <a class="pair" href="纪念票根样张.png">
+          <img class="thumb" style="object-position:50% 23%" loading="lazy" src="纪念票根样张.png" alt="">
+          <div class="copy"><h3>纪念票根</h3><p>查看竖版样张，看看来宾的名字、祝福和入场编号。</p></div>
+        </a>
+      </section>
+      <section id="crew" aria-labelledby="crew-title">
+        <div class="head"><h2 id="crew-title"><small>03</small>现场控场</h2></div>
+        <a class="pair" href="单人控场使用说明.html">
+          <img class="thumb" loading="lazy" src="管理台预览.png" alt="">
+          <div class="copy"><h3>单人控场手册</h3><p>对照管理台截图，了解主屏核对、自由切场与活动开始前的准备。</p></div>
+        </a>
+        <a class="pair" href="大屏声音清单.html">
+          <span class="thumb sound" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <div class="copy"><h3>大屏声音清单</h3><p>逐项讨论音乐、音效与留白。填好备注后导出讨论记录。</p></div>
+        </a>
+        <a class="pair" href="签到码控制预览.png">
+          <img class="thumb" loading="lazy" src="签到码控制预览.png" alt="">
+          <div class="copy"><h3>签到码控制面板</h3><p>看图了解位置、大小，以及祝福字幕与签到码的遮挡关系。</p></div>
+        </a>
+      </section>
+    </div>
+    <section id="films" aria-labelledby="films-title">
+      <div class="head"><h2 id="films-title"><small>04</small>样片放映室</h2><p>视频可直接播放。手机若无法打开本地网页，可先看样片。</p></div>
+      <div class="archive">
+        <article>
+          <h3>动效短片</h3>
+          <p>近看文字横移、多人签到和红包落下的节奏。</p>
+          <div class="links">
+            <a href="签到祝福-平稳横移.mp4">祝福云 · 平稳横移<span>00:12　MP4</span></a>
+            <a href="签到祝福-60人动态试映.mp4">六十人签到 · 初版<span>00:16　MP4</span></a>
+            <a href="手机红包雨-动态试映.mp4">手机红包雨<span>00:08　MP4</span></a>
+            <a href="签到祝福-祝福云试映.html">单独试映祝福云<span>HTML</span></a>
+          </div>
+        </article>
+        <article>
+          <h3>早期联动样片</h3>
+          <p>旧版流程与金额展示可能和现在不同，现场请以启动后的程序为准。</p>
+          <div class="links">
+            <a href="样片/看见彼此-三端联动彩排.html">三端联动彩排<span>HTML</span></a>
+            <a href="样片/看见彼此-高清联动彩排.mp4">高清联动彩排<span>00:46　MP4</span></a>
+            <a href="样片/看见彼此-手机彩排.mp4">手机彩排<span>00:46　MP4</span></a>
+            <a href="样片/看见彼此-手机体验三步.jpg">手机体验三步图<span>JPG</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap end"><span>看见彼此　·　年会互动台</span><a href="#top">回到封面 ↑</a></div></footer>
+</body>
+</html>
