@@ -70,20 +70,20 @@ document.addEventListener("change", e => {
 });
 // Retain only the visible draft for this tab and scan, never a login token.
 const wxDraftSlot = "gala.wx.join";
-let wxScan = "";
+let wxScan = "", manualEntry = false;
 function saveWxDraft() {
   if (!wxScan || wxScan !== S?.wxDraftKey || S.me || !S.form) return;
   const { name, wish, avatar } = drafts;
   try {
     sessionStorage.setItem(wxDraftSlot, JSON.stringify({
-      env, scan:wxScan, until:Date.now()+600000, name, wish,
+      env, scan:wxScan, until:Date.now()+600000, name, wish, manualEntry,
       // The server already has the WeChat photo. An empty string means explicitly removed.
       avatar:avatar && avatar === S.wxAvatar ? undefined : avatar,
     }));
   } catch { /* Storage can be disabled in private browsing. */ }
 }
 window.addEventListener("pagehide", () => {
-  if (role === "guest" && S?.suggestion) saveWxDraft();
+  if (role === "guest" && (S?.suggestion || manualEntry)) saveWxDraft();
 });
 document.addEventListener("click", e => {
   if (role !== "guest" || !e.target.closest("a[data-wx-begin]")) return;
@@ -96,6 +96,7 @@ document.addEventListener("click", e => {
 function resumeWxJoin(view) {
   const scan = S.form && !S.me ? S.wxDraftKey : "";
   const firstView = scan && scan !== wxScan;
+  if (wxScan !== scan) manualEntry = false;
   if (wxScan && wxScan !== scan) {
     drafts = {};
     view._html = null;
@@ -115,6 +116,7 @@ function resumeWxJoin(view) {
     sessionStorage.removeItem(wxDraftSlot);
     const d = JSON.parse(raw);
     if (scan && d?.env === env && d.scan === scan && d.until > Date.now()) {
+      manualEntry = demo && d.manualEntry === true && !S.suggestion;
       if (typeof d.name === "string") drafts.name = d.name.slice(0,8);
       if (typeof d.wish === "string") drafts.wish = d.wish.slice(0,20);
       if (d.avatar === "" || portraitOnTicket(d.avatar)) drafts.avatar = d.avatar;
@@ -122,12 +124,27 @@ function resumeWxJoin(view) {
   } catch { /* A missing or invalid draft must not block sign-in. */ }
   if (!S.form || S.me || !S.wx) return false;
   if (callback && (result !== "ok" || !S.suggestion)) {
+    manualEntry = demo;
     toast(demo ? "未获取微信资料，仍可手填昵称签到" : "未完成微信授权，请重新授权后签到");
     return false;
   }
   if (!S.suggestion) return false;
   if (drafts.avatar === undefined && portraitOnTicket(S.wxAvatar)) drafts.avatar = S.wxAvatar;
   return drafts.name === undefined || (callback && !drafts.name.trim());
+}
+function wechatWelcome() {
+  return `<section class="paper wx-welcome" aria-labelledby="wx-title">
+    <h2 id="wx-title"><span>晚宴签到</span></h2>
+    <p id="wx-hint">微信将提供头像和昵称，确认前可修改</p>
+    <a data-wx-begin class="wx-primary" href="/wx/begin?env=${env}" aria-describedby="wx-hint">
+      <svg viewBox="0 0 36 32" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+        <path d="M14.4 2C7.1 2 1.3 6.6 1.3 12.6c0 3.5 2 6.4 5.2 8.4l-1.3 4.3 4.9-2.6c1.1.3 2.2.5 3.5.5a10 10 0 0 1-.4-2.8C13.2 14.6 18.7 10 25.3 10l1.7.1C25.6 5.4 20.5 2 14.4 2ZM8 9.6a1.65 1.65 0 1 1 3.3 0 1.65 1.65 0 1 1-3.3 0Zm9.3 0a1.65 1.65 0 1 1 3.3 0 1.65 1.65 0 1 1-3.3 0Z"/>
+        <path d="M24.9 11.5c-5.7 0-10.3 3.9-10.3 8.8s4.6 8.8 10.3 8.8c1.1 0 2.2-.2 3.3-.5l3.9 2.1-1-3.5c2.5-1.6 4.1-4.1 4.1-6.9 0-4.9-4.6-8.8-10.3-8.8Zm-5.1 6.4a1.35 1.35 0 1 1 2.7 0 1.35 1.35 0 1 1-2.7 0Zm7.2 0a1.35 1.35 0 1 1 2.7 0 1.35 1.35 0 1 1-2.7 0Z"/>
+      </svg>微信签到
+    </a>
+    ${demo ? btn('手动填写昵称', 'manualJoin', 'link wx-manual') : ""}
+    <footer>签到后自动生成来宾编号</footer>
+  </section>`;
 }
 function ticketNickname(nick, limit = 8) {
   const parts = typeof Intl.Segmenter === "function"
@@ -139,6 +156,10 @@ function ticketNickname(nick, limit = 8) {
     name += part;
   }
   return name.trim();
+}
+function syncNicknameAction(input) {
+  const restore = input.form.querySelector('[data-act="nickname"]');
+  if (restore && S.wxProof) restore.hidden = input.value === ticketNickname(S.suggestion);
 }
 function wechatLinkPanel(m) {
   if (!S.wxLink || !/MicroMessenger/i.test(navigator.userAgent)) return "";
@@ -164,6 +185,9 @@ function guestRender() {
   );
   let view = $("#guestview");
   const fillNickname = !S.exampleProfile && resumeWxJoin(view);
+  const canAuthorize = S.wx && !S.exampleProfile && /MicroMessenger/i.test(navigator.userAgent);
+  const offerWechat = !m && S.form && canAuthorize && !S.suggestion && !(demo && manualEntry);
+  view.classList.toggle("wx-intro", !!offerWechat);
   if(lastRainReset !== (S.rainReset || 0)){
     lastRainReset=S.rainReset || 0;
     if(view.dataset.scene==="rain"){
@@ -185,17 +209,22 @@ function guestRender() {
       $(".phone").classList.remove("hold");
       replace($("#cover"), "");
     }
-    let expired = !S.form;
-    const canAuthorize = S.wx && !S.exampleProfile && /MicroMessenger/i.test(navigator.userAgent);
+    const invitation = `<div class="invitation"><h1 class="${theme.title.length > 6 ? "long-title" : ""}">${h(theme.title)}</h1><p lang="en">Happy New Year</p></div>`;
+    if (offerWechat) {
+      guestPanel(view, invitation + wechatWelcome());
+      return;
+    }
+    const expired = !S.form;
+    const verified = !!S.wxProof && !!S.suggestion;
     const needsWx = !demo && !S.suggestion;
     let wx = S.wx
       ? S.suggestion
         ? btn(S.exampleProfile ? "试填微信昵称" : "使用微信昵称", "nickname", "link")
-        : canAuthorize ? `<a data-wx-begin href="/wx/begin?env=${env}">使用微信资料</a>` : ""
+        : canAuthorize ? `<a data-wx-begin href="/wx/begin?env=${env}">改用微信签到</a>` : ""
       : demo ? btn("试填示例昵称", "nickname", "link") : "";
     guestPanel(
       view,
-      `<div class="invitation"><h1 class="${theme.title.length > 6 ? "long-title" : ""}">${h(theme.title)}</h1><p lang="en">Happy New Year</p></div>` +
+      invitation +
         (expired
           ? '<div class="paper"><h2>请扫描大屏签到码</h2><p>签到码每分钟更新，请使用最新的二维码进入。</p></div>'
           : `<form class="paper" data-act="join">
@@ -204,18 +233,21 @@ function guestRender() {
                   <input data-portrait type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择签到头像">
                   <span data-portrait-preview></span><span class="portrait-edit" aria-hidden="true">＋</span>
                 </label>
-                <div><h2>晚宴签到</h2><small>签到后自动生成来宾编号</small></div>
+                <div>${verified
+                  ? '<h2>确认签到信息</h2><small class="wx-ready">已授权微信资料</small>'
+                  : '<h2>晚宴签到</h2><small>签到后自动生成来宾编号</small>'}</div>
               </div>
               <div class="portrait-ops" style="flex-wrap:wrap"><button type="button" data-act="pickPortrait" class="link" data-portrait-label>选择头像</button><button type="button" data-act="clearPortrait" class="link" hidden>移除</button>${portraitOnTicket(S.wxAvatar) ? btn("使用微信头像", "wxPortrait", "link") : ""}<small>选填，仅本人可见</small></div>
-              <label>昵称 ${wx}<input required maxlength="8" name="name" placeholder="${S.wx && wx ? '使用微信昵称，或输入自己喜欢的昵称' : '输入喜欢的昵称，最多 8 字'}"></label>
+              <label>昵称 ${verified ? "<i>可修改</i>" : ""}${wx}<input required maxlength="8" name="name" placeholder="输入喜欢的昵称，最多 8 字"></label>
               <label>新年祝福 <i>选填</i><textarea name="wish" rows="2" maxlength="20" placeholder="写给大家的一句话，最多 20 字"></textarea></label>
-              <button class="gold">立即签到</button>
+              <button class="gold">${verified ? "确认签到" : "立即签到"}</button>
               <p>${needsWx ? (canAuthorize ? "请先使用微信资料验证身份，昵称可修改" : "请在微信内扫码并完成授权后签到") : "祝福通过审核后，将在现场大屏滚动展示"}</p>
             </form>`),
     );
     if (!expired) {
       showPortrait(view.querySelector("form"));
       if (fillNickname) actions.nickname();
+      else if (verified) syncNicknameAction(view.querySelector('[name="name"]'));
     }
     return;
   }
@@ -389,6 +421,12 @@ function openPacket(button) {
   };
 }
 Object.assign(actions, {
+  manualJoin: () => {
+    if (!demo || S.me || !S.form || S.suggestion) return;
+    manualEntry = true;
+    guestRender();
+    $('#guestview input[name="name"]')?.focus();
+  },
   pickPortrait: (_, el) => el.form.querySelector("input[data-portrait]").click(),
   wxPortrait: (_, el) => {
     if (pending || el.form.querySelector("input[data-portrait]").disabled || !portraitOnTicket(S.wxAvatar)) return;
@@ -405,6 +443,7 @@ Object.assign(actions, {
     const nick = (S.suggestion || (demo ? "小满" : "")).trim();
     const name = ticketNickname(nick, input.maxLength);
     drafts.name = input.value = name;
+    syncNicknameAction(input);
     if (name !== nick) {
       input.focus();
       toast("微信昵称较长，已帮你缩短，签到前可以修改");
@@ -473,4 +512,5 @@ Object.assign(actions, {
 });
 document.addEventListener("input", (e) => {
   if (role === "guest" && e.target.name) drafts[e.target.name] = e.target.value;
+  if (role === "guest" && e.target.name === "name" && S?.wxProof) syncNicknameAction(e.target);
 });

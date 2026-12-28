@@ -156,6 +156,66 @@
   border-color: #78170f;
   letter-spacing: .08em;
 }
+/* The first choice belongs to the invitation. Only render the form after a choice. */
+.guest .wx-intro { padding-top:clamp(0px, calc((100svh - 63cqw - 428px) * .44), 120px) }
+.guest .wx-intro .wx-welcome {
+  --stub:56px;
+  --ticket-shape:radial-gradient(circle at left calc(100% - var(--stub)), transparent 6px, #000 6.8px)
+      left / 50.1% 100% no-repeat,
+    radial-gradient(circle at right calc(100% - var(--stub)), transparent 6px, #000 6.8px)
+      right / 50.1% 100% no-repeat;
+  -webkit-mask:var(--ticket-shape); mask:var(--ticket-shape);
+  text-align:center;
+  padding:clamp(22px, 4svh, 42px) clamp(16px, 7cqw, 36px) 0;
+  overflow:hidden;
+}
+.guest .wx-welcome h2 {
+  display:flex; align-items:center; justify-content:center; gap:16px;
+  font-size:clamp(22px, 6.8cqw, 28px); letter-spacing:.14em; margin:0 0 8px;
+}
+.guest .wx-welcome h2 span { padding-left:.14em }
+.guest .wx-welcome h2::before, .guest .wx-welcome h2::after {
+  content:""; width:15%; height:7px;
+  background:linear-gradient(90deg,transparent,#be8b4a) left center / calc(100% - 7px) 1px no-repeat,
+             radial-gradient(circle, #be8b4a 2px, transparent 2.5px) right center / 7px 7px no-repeat;
+}
+.guest .wx-welcome h2::after { transform:scaleX(-1) }
+.guest .wx-welcome p { line-height:1.6; font-size:clamp(13px, 3.9cqw, 15px); margin:0 0 24px; text-wrap:balance }
+.guest .wx-welcome a.wx-primary {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:56px; padding:10px 18px; border-radius:9px;
+  font-size:19px; font-weight:650; letter-spacing:.08em; text-decoration:none;
+  color:white; background:#078748; box-shadow:0 4px 9px #226c3821;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.guest .wx-welcome .wx-primary svg { width:29px; height:26px; fill:currentColor; stroke:none }
+.guest .wx-welcome a.wx-primary:active { background:#056c3c; box-shadow:none }
+.guest .wx-welcome button.wx-manual {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  margin-top:7px; min-height:44px; font-size:14px; padding:6px 18px;
+  text-decoration:none; color:#785643; background:transparent;
+}
+.guest .wx-welcome .wx-manual:after {
+  content:""; width:6px; height:6px; border:solid currentColor; border-width:1px 1px 0 0;
+  transform:rotate(45deg);
+}
+.guest .wx-welcome footer {
+  margin:19px -12% 0; border-top:1px dashed #d6b68a;
+  color:#855d3b; font-size:12px; letter-spacing:.12em; height:var(--stub);
+  display:grid; place-items:center;
+}
+.guest .paper .admission-head small.wx-ready {
+  color:#087444; display:flex; align-items:center; gap:6px; font-size:13px;
+}
+.guest .wx-ready::before {
+  content:""; display:inline-block; width:9px; height:5px; border:solid currentColor;
+  border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg);
+}
+@media (max-height:620px) {
+  .guest .wx-intro .wx-welcome { padding-top:18px; --stub:44px }
+  .guest .wx-welcome p { margin-bottom:16px }
+  .guest .wx-welcome footer { margin-top:8px }
+}
 .guest .lobby { text-align: left }
 .guest .lobby .wx-link { display:block; padding:12px 0 5px; text-align:center; font-size:14px }
 .guest .wx-link-preview { border-top:1px solid #b9906d80; margin-top:16px; padding-top:12px; text-align:center }
