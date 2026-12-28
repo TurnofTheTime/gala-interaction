@@ -1,0 +1,37 @@
+/* Keep the primary screen state visible even in the compact phone header. */
+.projection-ok { color:#81d9b2 }
+.projection-wait { color:#efc078 }
+.projection-off { color:#c9c9d2 }
+.projection-bad { color:#ff9687 }
+.projection-status,.projection-monitor {
+  border:0; min-height:32px; padding:4px 7px;
+  display:inline-flex; align-items:center; gap:7px;
+  white-space:nowrap; font-size:14px; background:transparent;
+}
+.projection-status { background:#ffffff08; border:1px solid #ffffff14 }
+.projection-status.projection-bad { background:#762b2755; border-color:#9c4439 }
+.projection-dot { width:7px; height:7px; border-radius:50%; background:currentColor }
+.projection-monitor { padding:0; font-weight:600 }
+.projection-caption { color:var(--text); margin-right:3px }
+.projection-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; padding:14px 0; border-block-end:1px solid #ffffff1f;
+}
+.projection-row small { display:block; margin-top:4px; font-size:13px }
+.projection-row button { white-space:nowrap }
+#projection-id { font-size:14px; padding:4px 12px }
+@media(max-width:860px){
+  #hoststatus { gap:6px }
+  #hoststatus .projection-status { font-size:12px; gap:5px; padding:3px 5px }
+  #monitor-title .projection-monitor { font-size:13px }
+}
+@media(max-width:440px){
+  .admin header {gap:6px; padding-inline:10px}
+  #hoststatus .projection-status {border:none; background:transparent; padding-inline:2px}
+}
+@media(max-width:370px){
+  .projection-caption { display:none }
+  .admin header .brand { display:none }
+  .admin header nav button { padding-inline:6px }
+  #hoststatus .badge { padding-inline:5px }
+}

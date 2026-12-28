@@ -1,0 +1,208 @@
+/* A full-bleed wall of individually hinged, double-sided photographs. */
+.screen .stage[data-scene="photos"]:has(.gallery) {
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+.stage[data-scene="photos"]:has(.gallery) .stagehead { display: none }
+.stage[data-scene="photos"]:has(.gallery) .center { inset: 0 }
+.stage .gallery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--photo-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--photo-rows), minmax(0, 1fr));
+  gap: max(1px, .21cqw);
+  background: #ead8bc;
+  isolation: isolate;
+}
+.gallery .photo-tile {
+  position: relative;
+  perspective: 43cqw;
+  background: radial-gradient(ellipse at 50% 50%, #45231d, #110a08);
+  min-width: 0;
+  min-height: 0;
+}
+.gallery .photo-tile.turning { z-index: 1 }
+.gallery .photo-face, .gallery .photo-tile img, .gallery .mirror {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.gallery.developing .photo-tile { opacity: 0 }
+.gallery .photo-face { overflow: hidden; pointer-events: none }
+.gallery .photo-face.fit::before {
+  position: absolute;
+  content: "";
+  inset: -12%;
+  background: var(--matte) center / cover;
+  filter: blur(.66cqw) brightness(.7);
+}
+.gallery .photo-face.fit img { object-fit: contain; object-position: center }
+.gallery .feature { perspective: 70cqw }
+.gallery .feature .mirror, .gallery .feature .mirror::before,
+.gallery .feature .mirror::after { animation-duration: 1.62s }
+.gallery .photo-space {
+  position: relative;
+  outline: max(1px, .045cqw) solid #efcf8d8f;
+  outline-offset: -.56cqw;
+}
+.gallery .mirror {
+  transform-style: preserve-3d;
+  animation: photo-turn 1.32s cubic-bezier(.55,.085,.23,.99) both;
+}
+.gallery .mirror .photo-face {
+  backface-visibility: hidden;
+  transform: translateZ(.65px);
+  box-shadow: 0 .24cqw 1.25cqw #0e05064a;
+}
+.gallery .mirror .photo-face:last-child { transform: rotateY(180deg) translateZ(.65px) }
+.gallery .mirror::before, .gallery .mirror::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  backface-visibility: hidden;
+  background: linear-gradient(110deg, #40200b4f 20%, #fff1c266 48%, #fffee399 50%, transparent 66%) 120% 50% / 300% 100%;
+  transform: translateZ(1px);
+  animation: photo-glint 1.32s ease-in-out both;
+}
+.gallery .mirror::after {
+  transform: rotateY(180deg) translateZ(1px);
+  animation-direction: reverse;
+}
+@keyframes photo-turn {
+  0% { transform: translateZ(0) rotateY(0) }
+  100% { transform: translateZ(0) rotateY(-180deg) }
+}
+@keyframes photo-glint {
+  0%, 10% { opacity: 0; background-position: 102% 50% }
+  46% { opacity: .88; background-position: 26% 50% }
+  100% { opacity: 0; background-position: 0% 50% }
+}
+.gallery .photo-space {
+  background: radial-gradient(ellipse at 25% 0%, #992b20, #741915 68%, #5a100e);
+  box-shadow: inset 0 0 0 1px #e9a66080;
+}
+
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan {
+  width: var(--pin-width) !important;
+  height: var(--pin-height);
+  inset: auto var(--pin-right) 0 var(--pin-left) !important;
+  transform: none !important;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0;
+  gap: .55cqw;
+  font: 600 var(--photo-font)/1.28 var(--song);
+  color: #ffe2ad;
+  letter-spacing: .13em;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan > img {
+  width: min(var(--photo-qr), 87cqw, 76cqh);
+  aspect-ratio: 1;
+  border: .14cqw solid white;
+  border-radius: .8cqw;
+}
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan b { white-space: nowrap }
+@media (prefers-reduced-motion: reduce) {
+  .gallery .photo-tile .mirror { animation-duration: 1ms }
+  .gallery .mirror::before, .gallery .mirror::after { animation: none; opacity: 0 }
+}
+/* Old and new layouts meet edge-on. Each panel pivots in its own local
+   perspective, leaving the check-in code stationary throughout the change. */
+.stage .wall-reflow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(110deg,#31150e,#7e3924 43%,#351713);
+  isolation: isolate;
+}
+.stage .wall-reflow .gallery { background: none }
+.wall-reflow .photo-tile {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.wall-reflow .outgoing .photo-tile {
+  animation: wall-close .61s cubic-bezier(.56,.01,.84,.42) var(--wave) both;
+}
+.wall-reflow .incoming .photo-tile {
+  animation: wall-open .68s cubic-bezier(.16,.54,.29,1) calc(var(--wave) + .55s) both;
+}
+.wall-reflow .photo-tile::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background: linear-gradient(110deg,#ffd18112,#fff5c59c,#c5822730);
+  animation: wall-sheen .61s ease var(--wave) both;
+}
+.wall-reflow .incoming .photo-tile::after {
+  animation-direction: reverse;
+  animation-delay: calc(var(--wave) + .55s);
+}
+@keyframes wall-close {
+  from {transform: perspective(80cqw) rotateY(0deg)}
+  to {transform: perspective(80cqw) rotateY(-90deg)}
+}
+@keyframes wall-open {
+  from {transform: perspective(80cqw) rotateY(90deg)}
+  to {transform: perspective(80cqw) rotateY(0deg)}
+}
+@keyframes wall-sheen { from{opacity:0} to{opacity:.85} }
+.stage.hold .wall-reflow .photo-tile::after { animation-play-state: paused }
+@media (prefers-reduced-motion: reduce) {
+  .stage .wall-reflow .photo-tile, .stage .wall-reflow .photo-tile::after {animation: none}
+  .wall-reflow .outgoing, .wall-reflow .photo-tile::after {display:none}
+}
+/* The reverse face uses the original transparent brand asset. Its generous
+   margins stay in the source file and are framed by the corner panel. */
+.scan > .photo-brand { display: none }
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan:has(.photo-brand) > * {
+  backface-visibility: hidden;
+  transition: transform .84s cubic-bezier(.52,.08,.23,1);
+  transform: perspective(1400px) rotateY(0);
+}
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan[data-brand="on"] > :is(img,b) {
+  transform: perspective(1400px) rotateY(-180deg);
+}
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan > .photo-brand {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff6df;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 .12cqw #dfad6e;
+  transform: perspective(1400px) rotateY(180deg);
+}
+.stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan[data-brand="on"] > .photo-brand {
+  transform: perspective(1400px) rotateY(0);
+}
+.stage[data-scene="photos"] .scan .photo-brand img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 178%;
+  height: 127%;
+  object-fit: contain;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: 0;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%,-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-scene="photos"]:not(.qr-preview):has(.center .pinned) .scan:has(.photo-brand) > * { transition: none }
+}

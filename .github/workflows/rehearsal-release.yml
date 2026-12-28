@@ -1,0 +1,62 @@
+name: 发布公网彩排包
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rehearsal-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 取出本次选定的 main 提交
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: 准备 Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: 使用与离线包相同的已校验依赖
+        run: |
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.build_internal import prepare_wheels
+          prepare_wheels(Path(os.environ["RUNNER_TEMP"]) / "linux-wheels")
+          PY
+          python -m pip install --no-index --only-binary=:all: --find-links "$RUNNER_TEMP/linux-wheels" -r requirements.txt
+          python -m pip check
+
+      - name: 运行测试、预检并生成公网彩排包
+        run: python -B tools/build_internal.py --public-ip
+
+      - name: 核对版本和 SHA-256，发布为 Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(../看见彼此-0.12-公网彩排/yh-ip-*.tar.gz)
+          [[ ${#files[@]} -eq 1 ]] || { echo "::error::必须有且只有一个公网彩排包"; exit 1; }
+          file="${files[0]}"
+          [[ -f "$file" && ! -L "$file" && "${file##*/}" =~ ^yh-ip-([0-9a-f]{64})\.tar\.gz$ ]]
+          digest="${BASH_REMATCH[1]}"
+          printf '%s  %s\n' "$digest" "$file" | sha256sum --check -
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          [[ "$head_sha" == "$GITHUB_SHA" ]] || { echo "::error::main 已更新，请重新发起发布"; exit 1; }
+          tag="rehearsal-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "公网彩排包 $tag" --notes "SHA-256 $digest"

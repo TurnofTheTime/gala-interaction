@@ -1,0 +1,79 @@
+/* One 16:9 scene for the auditorium and the scaled admin monitor. */
+.stage .orbit-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: center;
+  isolation: isolate;
+  color: #ffdf9f;
+}
+.stage .orbit-canvas {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage.orbit-ready .stagehead b { max-width: 21cqw }
+.stage.orbit-ready .stagehead,
+.stage.orbit-ready .scan { z-index: 1 }
+.stage .orbit-titles {
+  position: absolute;
+  top: 3.3cqw;
+  left: 5%;
+  width: 90%;
+  pointer-events: none;
+  filter: drop-shadow(0 .18cqw .85cqw #7011008a);
+}
+.stage .orbit-titles span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  font: 400 3.07cqw/1.1 Allura, Georgia, serif;
+}
+.stage .orbit-titles span::before, .stage .orbit-titles span::after {
+  content: "";
+  width: 6cqw;
+  height: .07cqw;
+  background: linear-gradient(90deg, transparent, #ffd594);
+}
+.stage .orbit-titles span::after { transform: rotate(180deg) }
+.stage .orbit-titles h2 {
+  margin: .15cqw 0 0;
+  font: 700 4.73cqw/1.19 var(--song);
+  letter-spacing: .12em;
+  padding-left: .12em;
+  white-space: nowrap;
+  background: linear-gradient(171deg,#dcaa62 25%,#fff4ca 44%,#ffdda4 57%,#ca8d39 71%);
+  background-clip: text;
+  color: transparent;
+}
+.stage .orbit-caption {
+  position: absolute;
+  inset-inline: 24%;
+  bottom: 2.8cqw;
+  font: 500 1.55cqw/1.4 "Microsoft YaHei", sans-serif;
+  letter-spacing: .15em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 .1cqw .45cqw #300304;
+}
+.stage .orbit-caption small:not(:empty) {
+  margin-left: 1.15em;
+  border-left: .08cqw solid #cc9e68;
+  padding-left: 1.15em;
+  font-size: .92em;
+}
+/* Keep published names and numbers available to assistive technology.
+   Context loss restores this same DOM immediately, even during a pause. */
+.stage.orbit-ready .center {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stage.orbit-ready .globe { display: none }
+.stage.orbit-ready .prizes b { animation: none }

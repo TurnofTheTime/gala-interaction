@@ -1,0 +1,44 @@
+# Dedicated IPv4 entrance. Install only after checking all previous default hosts.
+server {
+    listen 80;
+    server_name @IP@;
+    access_log off;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/lib/yinhui-ip-acme;
+        try_files $uri =404;
+    }
+    location / { return 302 https://@IP@$request_uri; }
+}
+server {
+    listen 443 ssl default_server;
+    server_name @IP@;
+    ssl_certificate /etc/yinhui-ip-tls/fullchain.pem;
+    ssl_certificate_key /etc/yinhui-ip-tls/key.pem;
+    access_log off;
+    error_log /var/log/yinhui-ip-rehearsal-error.log crit;
+    if ($host != @IP@) { return 421; }
+    server_tokens off;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types application/javascript text/javascript text/css;
+    location / {
+        client_max_body_size 36m;
+        proxy_pass http://127.0.0.1:18900;
+        proxy_http_version 1.1;
+        proxy_set_header Host @IP@;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        set $gala_ip_connection "";
+        if ($http_upgrade != "") { set $gala_ip_connection "upgrade"; }
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $gala_ip_connection;
+        proxy_connect_timeout 4s;
+        proxy_read_timeout 90s;
+        proxy_send_timeout 90s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_redirect off;
+    }
+}

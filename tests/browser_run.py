@@ -1,0 +1,53 @@
+"""Ephemeral browser integration test. Run with Python from project root."""
+
+from pathlib import Path
+import asyncio, tempfile, sys, os, secrets
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from aiohttp import ClientSession, web
+from gala.server import create
+
+
+async def go():
+    password = secrets.token_hex(18)
+    test = next(
+        (
+            key
+            for key in ("opening", "scan", "rain_time", "orbit", "cinema", "switch", "preview", "auto", "guest_flow", "moderation", "projection", "budget", "rundown", "presets")
+            if "--" + key in sys.argv
+        ),
+        "browser",
+    )
+    port = {"opening": 18981, "scan": 18983, "rain_time": 18990, "budget": 18995, "orbit": 18989, "cinema": 18998, "auto": 18992, "guest_flow": 18994, "moderation": 18996, "rundown": 18997, "presets": 18985}.get(test, 18991)
+    with tempfile.TemporaryDirectory() as folder:
+        # Only legacy game tests need a preconfigured, four-round fixture.
+        # Budget, onboarding and settings tests start on a true empty plan.
+        if test in {"browser","scan","rain_time","cinema","switch","preview","auto","guest_flow","moderation","projection","presets"}:
+            from gala.engine import Room, database
+            db = database(Path(folder) / "event.sqlite3")
+            try:
+                room = Room(db, "rehearsal")
+                room.transaction(room.settings, "rain", {"plan": [50000]*4, "cap": 200000})
+            finally:
+                db.close()
+        app = create(Path(folder), password, f"http://127.0.0.1:{port}")
+        runner = web.AppRunner(app)
+        await runner.setup()
+        try:
+            await web.TCPSite(runner, "127.0.0.1", port).start()
+            node = await asyncio.create_subprocess_exec(
+                "node", f"tests/{test}.cjs", env={**os.environ, "QA_PASS": password, "QA_BUDGET_PORT": str(port)}
+            )
+            code = await node.wait()
+            if code == 0:
+                # Confirm the HTTP server is still usable after all browser sockets close.
+                async with ClientSession() as client:
+                    async with client.get(f"http://127.0.0.1:{port}/host") as response:
+                        assert response.status == 200 and await response.read()
+                print("PASS service responds after browser exit")
+            return code
+        finally:
+            await runner.cleanup()
+
+
+sys.exit(asyncio.run(go()))

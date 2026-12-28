@@ -1,0 +1,40 @@
+@font-face {
+  font-family: Allura;
+  src: url('/ui/allura.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --song: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --foil: #ffdda3;
+}
+.guest #dialog.ticket-dialog {
+  width: min(420px,94vw);
+  padding: 15px 18px 18px;
+  background: #320a0b;
+  border: 1px solid #a06140;
+  color: #ffebc3;
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow: auto;
+}
+.ticket-dialog > .split {margin: 0 0 10px}
+.ticket-dialog .split h2 {margin:0; font: bold 20px var(--song)}
+.ticket-dialog .close {color:inherit}
+.keepsake {text-align: center}
+.keepsake img {
+  display:block;
+  width:min(100%,47vh);
+  width:min(100%,47dvh);
+  height:auto;
+  aspect-ratio:3 / 4;
+  margin:auto;
+  -webkit-touch-callout:default;
+  user-select:auto;
+}
+.keepsake small {display:block; font-size:12px; color:#f1cba3; margin:9px 0}
+.keepsake label {display:flex;gap:8px;align-items:center;justify-content:center; font-size:13px; color:inherit; margin:10px 0}
+.keepsake input {width:17px;height:17px;margin:0;accent-color:#b63217}
+.keepsake a {display:block;text-decoration:none;font-weight:650;color:#63120e;background:linear-gradient(110deg,#ecc07d,#ffe8ba,#efbc71);padding:12px 0;border-radius:9px}
+.keepsake a:focus-visible {outline:2px solid white;outline-offset:3px}

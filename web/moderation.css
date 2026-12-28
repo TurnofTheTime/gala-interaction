@@ -1,0 +1,147 @@
+/* The dialog scrolls the inbox, keeping controls and search available. */
+.review-inbox {
+  font-size: 13px;
+  font-weight: 550;
+  color: #c8cad2;
+  min-height: 32px;
+  margin-left: 8px;
+  padding: 4px 9px;
+}
+.review-inbox.waiting {
+  background: #4e3020;
+  border-color: #805338;
+  color: #ffd198;
+}
+dialog[open]:has(#moderation) {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 96vw);
+  height: min(820px, 91dvh);
+  padding: 18px 20px;
+  overflow: hidden;
+}
+#moderation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  gap: 10px;
+}
+#moderation :is(.review-tools, .review-caption, .review-actions, .review-tabs),
+#review-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#moderation .review-tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+}
+#moderation .review-tabs button {
+  background: transparent;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  min-height: 36px;
+  padding: 4px 10px 9px;
+  color: var(--sub);
+}
+#moderation .review-tabs button[aria-pressed="true"] {
+  color: #ffb3a4;
+  border-bottom-color: #ff8d78;
+}
+#moderation :is(input[type=search], .pick) {
+  margin: 0;
+  min-height: 40px;
+  padding: 7px 10px;
+}
+#moderation input[type=search] {
+  min-width: 0;
+  flex: 1;
+}
+#moderation .review-caption {
+  justify-content: space-between;
+  min-height: 23px;
+  gap: 4px;
+}
+#moderation .review-caption button {
+  min-height: 22px;
+  padding: 0;
+  color: #fed39a;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+#moderation .review-list {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  padding-right: 5px;
+  min-height: 0;
+  flex: 1;
+}
+#moderation .review-list p {
+  text-align: center;
+  margin: 48px 0;
+}
+#moderation .review-content {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#moderation .review-content > div:first-child {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+#moderation .review-actions {flex-wrap: wrap}
+#moderation .review-actions:not(:empty) {margin-top: 10px}
+#moderation .review-image {
+  padding: 0;
+  overflow: hidden;
+  background: #14151a;
+  width: 136px;
+  height: 110px;
+  cursor: zoom-in;
+}
+#moderation .review-image[aria-expanded=true] {
+  width: 100%;
+  height: min(42dvh, 460px);
+  cursor: zoom-out;
+}
+#moderation .review-image img {
+  height: 100%;
+  width: 100%;
+  max-height: none;
+}
+#review-controls:not([hidden]) {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid #704038;
+  background: #312524;
+}
+#review-controls .round-label strong {font-size: 14px}
+#review-controls button {padding: 6px 10px; min-height: 36px}
+@media (max-width: 640px) {
+  .review-inbox {font-size: 12px; margin-left: 3px; padding-inline: 6px}
+  dialog[open]:has(#moderation) {padding: 12px; height: 94dvh}
+  #moderation {gap: 7px}
+  #moderation .review-tabs {justify-content: space-between}
+  #moderation .review-tabs button {padding-inline: 2px; font-size: 13px; gap: 2px}
+  #moderation .review-image {width: 94px; height: 92px}
+  #moderation .review-actions {gap: 5px}
+  #moderation .review-actions button, #review-controls button {font-size: 13px; padding-inline: 9px}
+  #moderation .review-caption small {font-size: 12px}
+  #review-controls .round-label {flex-flow: row wrap; align-items: baseline; column-gap: 8px}
+  #review-controls .round-actions {gap: 4px}
+}
+@media (max-height: 550px) {
+  dialog[open]:has(#moderation) {padding: 6px 12px; height: 97dvh; max-height: 97dvh; overflow: auto}
+  dialog:has(#moderation) > .split {margin-bottom: 0}
+  #moderation {gap: 4px; min-height: 235px}
+  #review-controls:not([hidden]) {padding: 4px 8px}
+}

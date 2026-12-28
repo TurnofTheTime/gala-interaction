@@ -1,0 +1,1 @@
+"""Yinhui banquet interaction server."""

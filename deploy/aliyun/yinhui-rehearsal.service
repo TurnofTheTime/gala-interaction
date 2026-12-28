@@ -1,0 +1,31 @@
+[Unit]
+Description=Yinhui banquet H5 rehearsal
+After=network.target
+StartLimitIntervalSec=90
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=yinhui-qa
+Group=yinhui-qa
+WorkingDirectory=/opt/yinhui-rehearsal
+EnvironmentFile=/etc/yinhui-rehearsal.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUTF8=1
+ExecStart=/opt/yinhui-rehearsal/venv/bin/python -u -m gala.server --rehearsal-only --bind 127.0.0.1 --port 18899 --data /var/lib/yinhui-rehearsal
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=75
+UMask=0077
+LimitNOFILE=8192
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/yinhui-rehearsal
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>环幕抽奖 · 看见彼此 · 三维试映</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Allura;src:url(allura.woff2)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#180508;color:#ffe5ae;font-family:"Microsoft YaHei",sans-serif}body{background:radial-gradient(ellipse,#80150d,#23030a 80%)}#world{position:absolute;inset:0;width:100%;height:100%}
+header,footer{position:absolute;display:flex;justify-content:space-between;align-items:center;left:3.6vw;right:3.6vw;z-index:3}header{top:4vh;letter-spacing:.13em;font-size:clamp(12px,1.22vw,23px);color:#f4cea0}
+header b{font:700 clamp(17px,1.8vw,36px) SimSun,serif;letter-spacing:.14em}header i{font:400 1.05em Georgia;opacity:.7;border-left:1px solid #ebcc8e99;margin-left:1em;padding-left:1em}
+.heading{position:absolute;width:100%;text-align:center;top:5.8%;pointer-events:none;filter:drop-shadow(0 3px 17px #ab170766)}
+h1{margin:.02em 0 0;font:700 min(5.65vw,9.2vh)/1.2 'Songti SC',SimSun,serif;background:linear-gradient(172deg,#c9943a 24%,#fff7d1 42%,#ffdfa1 53%,#c58632 70%);color:transparent;background-clip:text;letter-spacing:.18em;padding-left:.18em}
+.english{font:400 min(3.3vw,5.6vh)/1.12 Allura,Georgia;color:#ffdc99;display:flex;justify-content:center;align-items:center;gap:.5em}
+.english:before,.english:after{content:'';display:block;width:2.4em;height:1px;background:linear-gradient(90deg,transparent,#ffd393)}.english:after{transform:scaleX(-1)}
+#hint,#fail{position:absolute;left:0;right:0;bottom:5.2%;text-align:center;color:#ffe3a8;font-size:clamp(13px,1.48vw,30px);letter-spacing:.24em;text-shadow:0 0 8px #3a0501;pointer-events:none}
+footer{bottom:3.6vh;color:#ebc59e;font-size:clamp(11px,1vw,19px);letter-spacing:.08em}
+button{font:inherit;letter-spacing:inherit;border-radius:4px;color:#fce3b6;background:#2404078c;border:1px solid #dcad6b60;padding:.65em 1em;cursor:pointer}
+button:focus-visible,button:hover{background:#f4ca86;color:#450708}button+button{margin-left:.55em}
+#track{position:absolute;width:100%;left:0;bottom:0;height:3px;background:#ba713922}#track i{display:block;width:100%;height:100%;background:#ffc976;transform-origin:left}
+#fail{bottom:42%;line-height:1.9;padding:0 10vw}
+@media(min-aspect-ratio:1/1) and (max-width:1050px){footer button{padding:.55em .6em;letter-spacing:0}button+button{margin-left:.3em}#hint{bottom:9.5%}}@media(max-aspect-ratio:1/1){.heading{top:18%}h1{font-size:10vw}.english{font-size:7vw}header i,footer>span{display:none}footer{justify-content:center}#hint{bottom:24%}}
+</style></head>
+<body><canvas id="world"></canvas>
+<header><div><b>看见彼此</b><i>2027</i></div><span>200 人参与　·　51 席轮换</span></header>
+<div class="heading"><div class="english" id="en">Lucky Draw</div><h1 id="headline">幸运抽奖</h1></div>
+<div id="hint">新年好礼　·　抽取一位</div><div id="fail">正在点亮舞台…</div>
+<footer><span>开心老爸　·　喜乐娃教育</span><div><button id="awards">奖项设置</button><button id="pause">暂停</button><button id="next">再抽一次</button><button id="fs">全屏</button></div></footer>
+<div id="track"><i></i></div>
+<script>window.addEventListener('error',e=>{document.getElementById('fail').textContent='无法显示三维画面，请刷新页面重试'})</script>
+<script src="three.min.js"></script><script src="ticket.js"></script><script src="award.js"></script><script src="orbit.js"></script><script src="demo-orbit.js"></script></body></html>
+
+

@@ -1,0 +1,25 @@
+page{background:#99131b;color:#ffe7ae;text-align:center}
+.page{padding:60rpx 40rpx;line-height:1.8}
+.head{font-size:28rpx;margin-bottom:60rpx}
+.hero{font:700 70rpx serif;margin:80rpx 0}
+.question{font-weight:bold;font-size:40rpx;margin:45rpx 0}
+input,button{padding:20rpx;border:1px solid #ffce87;border-radius:20rpx;margin:25rpx auto}
+button{background:#ffe09a;color:#94101a;font-size:32rpx}
+.veil{z-index:9;position:fixed;inset:0;background:#370418dd;display:flex;align-items:center;justify-content:center;font-size:44rpx}
+.game{min-height:100vh;box-sizing:border-box;padding:32rpx 32rpx 0;overflow:hidden;background:radial-gradient(ellipse at 50% 5%,#ae331e 0%,#791211 49%,#45060d 100%);color:#ffe5b1}
+.game .head{margin-bottom:24rpx;font-weight:600;letter-spacing:3rpx}
+.round-title,.tap-hint,.footnote{font-size:24rpx;letter-spacing:2rpx;color:#ffdaac}
+.score{font-size:27rpx;line-height:94rpx}
+.score text,.sum,.count{font:700 62rpx Georgia,serif;color:#fff1c4;text-shadow:0 6rpx 28rpx #550606}
+.remaining{font-size:26rpx;letter-spacing:2rpx}
+.rain{position:fixed;left:0;right:0;top:305rpx;bottom:calc(86rpx + env(safe-area-inset-bottom));overflow:hidden}
+.bag{position:absolute;top:-169rpx;width:116rpx;height:159rpx;animation:drop 3.25s linear both}
+.bag.reverse{animation-name:reverseDrop}
+@keyframes drop{0%{transform:translate3d(0,0,0) rotate(-6deg);opacity:0}14%{opacity:1}50%{transform:translate3d(11rpx,calc(50vh - 92rpx),0) rotate(6deg)}90%{opacity:1}100%{transform:translate3d(0,calc(100vh - 184rpx),0) rotate(-3deg);opacity:0}}
+@keyframes reverseDrop{0%{transform:translate3d(0,0,0) rotate(6deg);opacity:0}14%{opacity:1}50%{transform:translate3d(-10rpx,calc(50vh - 92rpx),0) rotate(-5deg)}90%{opacity:1}100%{transform:translate3d(0,calc(100vh - 184rpx),0) rotate(3deg);opacity:0}}
+.tap-hint{position:fixed;bottom:calc(28rpx + env(safe-area-inset-bottom));left:0;right:0;pointer-events:none}
+.ready{margin-top:16vh;font-size:42rpx;letter-spacing:10rpx}
+.count{font-size:230rpx}
+.seal{width:150rpx;height:206rpx;margin:9vh 0 42rpx;transform:rotate(-8deg)}
+.sum{font-size:82rpx;line-height:1.6}
+.footnote{opacity:.88;margin-bottom:64rpx}

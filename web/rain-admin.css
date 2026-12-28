@@ -1,0 +1,132 @@
+/* Compact desktop and mobile financial controls. */
+.rain-summary,.rain-stat,#rain-ledger table,.rain-check {
+  font-variant-numeric:tabular-nums;
+}
+.rain-summary {
+  display:grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap:10px 8px;
+  margin:12px 0;
+  border-block:1px solid var(--line);
+  padding:11px 0;
+}
+.rain-summary dt {
+  color:var(--sub);
+  font-size:12px;
+}
+.rain-summary dd {
+  margin:0;
+  font-size:15px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.rain-summary .rain-free dd { color:var(--cream); }
+.rain-stat {
+  color:var(--text);
+  font-size:clamp(22px,2.2vw,30px);
+  line-height:1.3;
+  margin-top:8px;
+  font-weight:700;
+}
+.rain-stat span {
+  font-size:13px;
+  font-weight:500;
+  color:#d2d2db;
+}
+.rain-ops {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.rain-ops button {
+  margin:0;
+  padding:6px 8px;
+  flex:1 0 auto;
+  font-size:13px;
+}
+.rain-filters {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 12px;
+}
+.rain-filters {grid-template-columns:minmax(0,1fr) minmax(110px,32%);margin-bottom:10px}
+#rain-form label {margin:0}
+.rain-limit,.rain-field,.rain-edit-head {
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+}
+.rain-limit {
+  padding:15px;border:1px solid #e9bc7133;background:#e9bc710a;border-radius:12px;
+}
+.rain-limit label {font-size:15px;font-weight:600;color:var(--cream)}
+.rain-limit small {display:block;font-weight:400}
+.rain-input {display:block;position:relative;min-width:0;flex:1}
+.rain-limit .rain-input {max-width:185px}
+.rain-input::before {
+  content:"¥";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  font-size:16px;color:var(--sub);pointer-events:none
+}
+#rain-form .rain-input input {margin:0;padding:9px 12px 9px 32px;font-variant-numeric:tabular-nums}
+.rain-edit-head {margin:14px 0 5px;min-height:40px}
+.rain-fields {max-height:34dvh;overflow:auto;scrollbar-width:thin}
+.rain-fields:empty::before {
+  display:block;content:"暂无待开轮次";color:var(--sub);padding:16px;text-align:center;
+}
+.rain-field {padding:5px 1px}
+.rain-field label {min-width:72px;font-variant-numeric:tabular-nums}
+#rain-form .plain {font-size:13px}
+#rain-form .plain:hover {color:#ffb7a7}
+#rain-form [data-act=rainRow] {
+  width:100%;margin-top:8px;border:1px dashed #f4bc7360;color:var(--cream);
+}
+#rain-form > small {display:block;margin-top:10px}
+.rain-check {
+  padding:12px 14px;
+  border-radius:10px;
+  background:#172d27;
+  color:#ace4c5;
+  font-size:14px;
+  margin-top:12px;
+}
+.rain-check.invalid {background:#442825;color:#ffb6a8}
+.rain-check strong,.rain-check span {display:block;overflow-wrap:anywhere}
+.rain-check strong {font-size:16px}
+.rain-check span {font-size:13px;margin-top:3px}
+.rain-reset-option {
+  display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:15px;
+  border-radius:10px;border:1px solid #f0ab695e;background:#f0ab690b;
+  font-weight:600;font-size:16px;color:var(--cream);
+}
+.rain-reset-option:has(:checked) {background:#532c2d;border-color:#ef827a;color:#ffd9ce}
+.rain-reset-option input {margin:4px 0 0;flex-shrink:0}
+.rain-reset-option small {display:block;font-weight:400;color:#d6c6bd;margin-top:4px}
+#rain-reset .rain-reset-detail {font-size:14px;color:var(--cream)}
+#rain-ledger table {
+  width:100%;
+  text-align:right;
+  font-size:14px;
+  border-collapse:collapse;
+}
+#rain-ledger th,#rain-ledger td {
+  padding:9px 6px;
+  font-weight:500;
+  white-space:nowrap;
+  border-bottom:1px solid var(--line);
+}
+#rain-ledger th:first-child {text-align:left}
+#rain-ledger thead {position:sticky;top:0;background:#2b2d34;color:#d5d3d7}
+#rain-ledger th small {display:block;font-size:12px}
+#rain-ledger p,#rain-ledger>small {display:block;font-size:13px;margin:8px 0 12px}
+.rain-scroll {max-height:29dvh;overflow:auto;scrollbar-width:thin}
+@media(max-width:520px) {
+  #rain-ledger table {font-size:12px}
+  #rain-ledger th,#rain-ledger td {padding:8px 3px}
+  #rain-ledger th small {font-size:11px}
+  .rain-limit {align-items:stretch;flex-direction:column;gap:7px;padding:12px}
+  .rain-limit .rain-input {max-width:none}
+  .rain-field {gap:7px}
+  .rain-field label {min-width:56px}
+  #rain-form .rain-input input {padding-right:5px}
+  #rain-reset + .switch-actions {flex-wrap:wrap}
+}
+
+.rain-desk .reset-rain{width:100%;font-size:13px;padding:7px 10px;color:#ffd2a7;border-color:#9b633f88;background:#62321642}

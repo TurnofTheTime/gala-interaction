@@ -1,0 +1,258 @@
+/* Operator controls only. The embedded guest page and stage have their own palette. */
+body.admin {
+  --bg: #191613;
+  --card: #27221e;
+  --line: #493d33;
+  --text: #fff6ea;
+  --sub: #c0b1a2;
+  --gold: #f7d99e;
+  background: var(--bg);
+  color: var(--text);
+}
+.admin :is(dialog,.signin) label { color: #e5d8c9 }
+.admin :is(dialog,.signin) :is(input:not([type="checkbox"],[type="radio"]),textarea,select) {
+  background: #191511;
+  border-color: #5c4938;
+}
+.admin :is(dialog,.signin) :is(input,textarea,select):focus { border-color: var(--gold) !important }
+.admin dialog { background: var(--card) }
+.admin #draw-options .grid { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 0 }
+.admin #draw-options label { margin-block: 12px 6px; min-width: 0 }
+.admin #draw-options .draw-picks { display: flex; flex-wrap: wrap; gap: 6px }
+.admin #draw-options .draw-picks button {
+  flex: 1 0 auto;
+  font-size: 13px;
+  padding: 6px 8px;
+  min-height: 36px;
+  border-radius: 7px;
+}
+.admin #draw-options .draw-picks button[aria-pressed=true] {
+  color: var(--gold);
+  border-color: #c99551;
+  background: #513522;
+}
+.admin #draw-options .draw-plan {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 2px solid #d49e5b;
+  background: #37291f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.admin #draw-options .draw-plan b { display: block; color: var(--gold); font-size: 14px }
+@media (max-width: 540px) {
+  .admin #draw-options .grid .draw-picks { display: grid; grid-template-columns: 1fr 1fr }
+  .admin #draw-options .grid .draw-picks:last-child { grid-template-columns: 1fr }
+  .admin #draw-options .draw-picks button { padding-inline: 4px }
+}
+.admin :is(dialog,.signin,header,#desk,#phone-help) button.primary,
+.admin #run-strip .cue-go {
+  color: #412313;
+  background: var(--gold);
+  border-color: #fbe3bf;
+  font-weight: 700;
+}
+.admin :is(dialog,.signin,header,#desk,#phone-help) button.primary:not(:disabled):hover,
+.admin #run-strip .cue-go:not(:disabled):hover { background: #ffe4b6 }
+.admin .signin {
+  padding: 24px 0;
+  background: radial-gradient(ellipse at 30% 40%, #48201a, transparent 65%), #17130f;
+}
+.admin .host-entry {
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(368px,1fr);
+  width: min(945px,92vw);
+  overflow: hidden;
+  border: 1px solid #fcd29138;
+  border-radius: 16px;
+  box-shadow: 0 26px 78px #0c05054d;
+}
+.admin .host-poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 86px;
+  background: #840907 url("/ui/film.png") center bottom/cover no-repeat;
+  color: #ffe3ae;
+  font-size: 15px;
+  letter-spacing: .2em;
+}
+.admin .host-poster strong {
+  font: 700 clamp(48px,5vw,66px)/1.3 var(--song,STSong,SimSun,serif);
+  letter-spacing: .12em;
+  margin: 18px 0 4px .12em;
+}
+.admin .host-poster em {
+  font: 36px/1.2 Allura,Georgia,serif;
+  letter-spacing: 0;
+}
+.admin .signin form {
+  background: #251e19;
+  padding: 44px clamp(30px,3vw,42px);
+  border: 0;
+  width: 100%;
+  border-radius: 0;
+}
+.admin .signin h1 { margin-top: 0 }
+.admin .signin p { margin: 3px 0 24px }
+.admin .modes { background: #17130f; margin-bottom: 20px; align-items: center }
+.admin .modes small { text-align: center }
+.admin .modes .active { color: var(--gold); background: #473629 }
+.admin .modes .active[data-v="live"] { background: #8b3023; color: white }
+
+.admin header {
+  background: #241e19;
+  height: 68px;
+  gap: clamp(14px,2vw,36px);
+  padding-inline: clamp(16px,2.5vw,44px);
+}
+.admin .brand { flex-shrink: 0; color: var(--gold) }
+.admin .brand svg { width: 34px; height: 34px; stroke-width: 1.9 }
+.admin .brand > div { align-items: center; gap: 13px }
+.admin .brand b {
+  max-width: 11vw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  font: 700 21px/1.4 var(--song,STSong,SimSun,serif);
+}
+.admin .brand small {
+  color: #dfcec0;
+  font-size: 14px;
+  font-weight: 500;
+  border-color: #655244;
+  margin: 0;
+}
+.admin .console aside { background: #201c18; min-width: 0 }
+.admin aside h3 { color: var(--sub); letter-spacing: .12em }
+.admin aside button { color: #e1d4c6 }
+.admin aside button small { color: #ad9b88; font-variant-numeric: tabular-nums }
+.admin #queue .selected,
+.admin .with-preview.show-phone .preview-toggle {
+  background: #453427;
+  border-color: #7e5d3e;
+  color: var(--gold);
+}
+.admin #queue .on-air small { color: #a0e1bb }
+.admin .workspace > .split:first-child { flex-wrap: wrap }
+.admin .workspace h1 { font-size: 22px; letter-spacing: .04em }
+.admin #counts strong, .admin #counts b { color: var(--gold) }
+.admin .console :is(#monitor,.desk,.mobile-preview,#tools,#recent>article) {
+  border-color: #47392e;
+  border-radius: 12px;
+}
+.admin #desk h2 svg,
+.admin .mobile-preview h3 svg,
+.admin #desk .kicker { color: var(--gold) }
+.admin #desk .kicker { display: block; font-size: 12px; font-weight: 500 }
+.admin #desk .stat { color: #ffe9c5 }
+.admin #phone-help, .admin .post { color: var(--sub) }
+.admin .phone-rim { box-shadow: 0 0 0 1px #715943 }
+.admin #run-strip {
+  background: #2c251f;
+  border-color: #564537;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.admin .cue-current b { color: var(--text) }
+.admin .cue-actions button { min-height: 38px }
+.admin #current-controls:not([hidden]) {
+  border-color: #7b533c;
+  border-radius: 10px;
+  background: #37281f;
+  border-left: 4px solid #e5a96a;
+  margin-top: 12px;
+  top: max(6px,env(safe-area-inset-top));
+  box-shadow: 0 5px 18px #0d0a0933;
+}
+.admin .round-label span { color: #f6ca97 }
+.admin .round-actions .finish-round {
+  background: #ad3026;
+  border-color: #e76051;
+}
+.admin .round-actions .finish-round::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.admin .round-actions button { min-height: 42px }
+.admin .workrow { margin-top: 14px }
+.admin .desk { scroll-margin-block: 150px 14px }
+
+@media (min-width:861px) {
+  .admin .brand > div { display: flex }
+}
+@media (min-width:1121px) {
+  .admin .console aside { min-height: calc(100dvh - 68px) }
+  .admin .workspace { padding-block: 21px }
+}
+@media (max-width:1120px) {
+  .admin .console aside { background: transparent }
+}
+@media (max-width:860px) {
+  .admin header { height: 60px; padding-inline: 12px; gap: 9px }
+  .admin .brand svg { width: 28px; height: 28px }
+  .admin .workspace h1 { font-size: 18px }
+  .admin #queue .on-air { box-shadow: inset 0 -2px #9edeb5 }
+  .admin .cue-actions button { min-height: 40px }
+}
+@media (max-width:750px) {
+  .admin .host-entry { width: min(440px,93vw); grid-template-columns: 1fr }
+  .admin .host-poster {
+    height: clamp(154px,43vw,196px);
+    padding-top: clamp(12px,3.5vw,18px);
+    font-size: 12px;
+  }
+  .admin .host-poster strong { font-size: 32px; margin-block: 4px 0 }
+  .admin .host-poster em { display: none }
+  .admin .signin form { padding: 22px clamp(16px,5.4vw,28px) }
+  .admin .signin h1 { font-size: 21px }
+  .admin .signin p { margin-bottom: 14px; font-size: 14px }
+  .admin .signin form > small { font-size: 12px; margin-top: 13px }
+  .admin .signin form > .primary { margin-top: 8px }
+}
+@media (max-width:540px) {
+  .admin .workspace > .split:first-child { gap: 4px }
+  .admin .counts-row { flex-wrap: wrap }
+  .admin .round-actions button { font-size: 13px; padding-inline: 6px }
+  .admin #monitor > .split { flex-wrap: wrap; gap: 4px }
+  .admin #nowshow { font-size: 12px }
+}
+@media (max-width:440px) {
+  .admin header { padding-inline: 8px; gap: 5px }
+  .admin header nav button { padding-inline: 6px; white-space: nowrap }
+  .admin #hoststatus .badge { padding-inline: 6px }
+}
+@media (max-width:370px) {
+  .admin header { height: auto; min-height: 60px; flex-wrap: wrap; padding-block: 7px }
+  .admin #queue button { gap: 4px; padding-inline: 4px }
+}
+
+.admin .reset-zone {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 16px;
+}
+.admin .reset-zone h3 { margin: 0 }
+.admin .reset-zone p { margin: 6px 0 12px }
+.admin .reset-zone .row { justify-content: space-between }
+.admin .reset-warning {
+  background: #42231f;
+  border: 1px solid #8c473b;
+  border-radius: 10px;
+  padding: 14px;
+}
+.admin .reset-warning strong, .admin #factory-reset [role=alert] { color: #ffb5a7 }
+.admin .reset-warning p { color: #f4d8c9; margin: 8px 0 0; font-size: 14px }
+.admin #factory-reset button[type=submit]:not(:disabled) {
+  color: #fff;
+  background: #a9382e;
+  border-color: #c15142;
+}
+.admin #factory-reset button:disabled { opacity: .55 }
+.admin .signin .reset-done { color: #98e0b6; font-size: 14px }
+@media (max-width: 480px) {
+  .admin .reset-zone button, .admin #factory-reset .switch-actions button { flex: 1 1 auto; min-height: 44px }
+}

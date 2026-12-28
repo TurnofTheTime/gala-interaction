@@ -1,0 +1,128 @@
+/* The scan image is a sibling of the scene and survives all cue changes. */
+.stage > .scan:not(:empty) {
+  inset:var(--qr-y) auto auto var(--qr-x);
+  height:calc(var(--qr-w) * 1.16);
+  padding:calc(var(--qr-w) * .041);
+  font-size:calc(var(--qr-w) * .108);
+  white-space:nowrap;line-height:1.44;
+  text-align:center;
+}
+.stage > .scan > img{aspect-ratio:1}
+.stage[data-qr-layer] > .scan:not(:empty){z-index:12}
+.stage[data-qr-layer="behind"]:not([data-scene="photos"]) > .scan:not(:empty){z-index:0}
+.stage[data-qr-layer="behind"]:not([data-scene="photos"]) > :is(.center,.stagehead,.orbit-layer){
+  z-index:1;pointer-events:none
+}
+.stage[data-qr-layer="behind"] > .stagehead {z-index:2}
+#monitor .stage[data-qr-layer="behind"] > .veil{pointer-events:none}
+#monitor .stage.qr-moving > .scan:not(:empty){z-index:15}
+.stage[data-qr-layer="behind"] > .center :is(h1,h2,h3,.wish-stream) {
+  text-shadow:0 .04em .15em #590500,0 0 .23em #590500;
+}
+.stage[data-qr-layer="avoid"][data-scene="wall"]:not(.cloud-on,.welcoming) .center{
+  left:var(--wish-left);right:var(--wish-right);
+}
+.stage[data-qr-layer="avoid"][data-scene="wall"]:not(.cloud-on,.welcoming) #rotation{
+  width:84cqw;transform:scale(var(--pair-scale))
+}
+.stage[data-scene="wall"][data-qr-layer="avoid"] > .stagehead{
+  left:var(--head-left,3.6cqw);right:var(--head-right,3.6cqw)
+}
+.stage[data-scene="wall"][data-qr-layer="avoid"] > .stagehead b{flex-shrink:0;max-width:49%}
+.stage[data-scene="wall"][data-qr-layer="avoid"] .stagehead em{flex-shrink:0}
+/* Match the trial's original film, leaving the crest below the fifth line. */
+.stage.cloud-on[data-scene="wall"] .center{inset:0;height:auto;display:block}
+.stage.cloud-on[data-scene="wall"] #rotation{
+  position:absolute;inset:0 var(--wish-right) 0 var(--wish-left);width:auto;overflow:hidden
+}
+.stage.cloud-on[data-scene="wall"][data-qr-layer="avoid"] #rotation{
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)
+}
+.stage.cloud-on[data-scene="wall"] .stagehead{top:1.6cqw;inset-inline:var(--head-left,3.6cqw) var(--head-right,3.6cqw);font-size:1.23cqw}
+.stage.cloud-on[data-scene="wall"] .stagehead b{font-size:min(2.75cqw,var(--wall-title))}
+.stage.cloud-on[data-scene="wall"] .stagehead em{font-size:1.58cqw}
+.stage.cloud-on:not(.customArt){background:linear-gradient(176deg,#4e000a,#8c060c 40%,#be0805 71%,#680202)}
+.stage.cloud-on:not(.customArt)::before{
+  transform:translateY(5.7cqw);mask-image:linear-gradient(transparent,#000 21%)
+}
+.stage.cloud-on:not(.customArt)::after{
+  content:"";display:block;position:absolute;inset:0;border:0;box-shadow:none;pointer-events:none;
+  background:radial-gradient(ellipse at 85% 33%,#ff4d1226,transparent 36%),
+    radial-gradient(ellipse at 22% 55%,#ff9d1b14,transparent 34%),
+    radial-gradient(ellipse at 50% 42%,transparent 35%,#35000c49 88%),
+    linear-gradient(#3c000638,transparent 72%)
+}
+/* Let both the pair and the five-lane stream begin below the greeting.
+   Keep the foreground strip of film below all five lines. */
+.stage[data-scene="wall"].welcoming > .stagehead {
+  inset:1.45cqw var(--head-right,3.6cqw) auto var(--head-left,3.6cqw);
+  font-size:1.25cqw;
+}
+.stage[data-scene="wall"].welcoming > .stagehead b {
+  font:600 1.28cqw/1.35 var(--song);
+  max-width:20%;
+}
+.stage[data-scene="wall"].welcoming .center {
+  inset:0;
+  height:auto;
+  display:block;
+}
+.stage.welcoming.welcome-compact > .stagehead b { display:none }
+.stage.welcoming.welcome-compact > .stagehead { top:.8cqw }
+.stage.welcoming.welcome-compact .wall-welcome { top:2.1cqw }
+.stage.welcoming.welcome-compact .welcome-title::before,
+.stage.welcoming.welcome-compact .welcome-title::after { display:none }
+/* Tighten the vertical gap between tracks, preserving the letterforms and
+   horizontal movement. The final lane clears the default lower-corner QR. */
+.stage.welcoming.cloud-on .wish-stream {
+  --lane-gap:.9;
+  top:12.05cqw;
+  height:28.05cqw;
+}
+.stage.welcoming.cloud-on:not(.customArt)::before { transform:translateY(9.7cqw) }
+.stage.welcoming:not(.cloud-on) #rotation {
+  position:absolute;
+  top:13.1cqw;
+  width:84cqw;
+  height:19.4cqw;
+  left:calc(8% + (var(--wish-left) - var(--wish-right)) / 2);
+  display:grid;
+  align-content:center;
+  transform:scale(var(--pair-scale));
+}
+.stage.welcoming:not(.cloud-on):not(.customArt)::before {
+  transform:translateY(2.65cqw);
+  mask-image:linear-gradient(transparent,#000 16%);
+}
+#monitor .stage > .scan:not(:empty){cursor:grab;touch-action:none;user-select:none}
+#monitor .stage > .scan img{pointer-events:none;-webkit-user-drag:none}
+#monitor .stage > .scan:not(:empty):hover{outline:2px solid #ffe5ac;outline-offset:2px}
+#monitor .stage.qr-moving > .scan{cursor:grabbing;outline:2px solid #ffdc8d}
+#monitor .stage.qr-moving{touch-action:none}
+#monitor .bar{flex-wrap:wrap}
+#monitor #qr-edit{color:#ffdb9b}
+#qr-panel{
+  margin:13px 0 0;padding:13px 0 0;border-top:1px solid #564133;
+  display:grid;grid-template-columns:auto minmax(120px,1fr) minmax(110px,1fr);
+  gap:10px 18px;align-items:center;font-size:13px
+}
+#qr-panel[hidden]{display:none}
+#qr-panel .qr-presets{display:grid;grid-template-columns:repeat(3,24px);gap:3px}
+#qr-panel .qr-presets button{border-radius:5px;padding:0;height:19px;min-height:0;display:grid;place-items:center}
+#qr-panel .qr-presets button::after{content:"";width:4px;height:4px;border-radius:50%;background:#d5b986}
+#qr-panel .qr-presets button[aria-pressed=true]{background:#ffdc9d;border-color:#fff3d4}
+#qr-panel .qr-presets button[aria-pressed=true]::after{background:#612912}
+#qr-panel label{margin:0;display:block;font-size:13px;min-width:0}
+#qr-panel output{float:right;color:#ffe0a9;font-variant-numeric:tabular-nums}
+#qr-panel :is(select,input){width:100%;margin:6px 0 0;height:34px;min-height:0;font-size:13px;padding:3px 6px;accent-color:#ffcf86}
+#qr-panel input{padding:0;cursor:pointer}
+#qr-panel .qr-note{grid-column:1/-1;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:6px}
+#qr-panel .qr-note button{font-size:12px;padding:4px 8px;min-height:0;white-space:nowrap}
+#monitor{container:monitor / inline-size}
+@container monitor (max-width:430px){
+  #qr-panel{grid-template-columns:auto minmax(0,1fr);gap:8px 14px}
+  #qr-panel .qr-presets{grid-row:span 2;grid-template-columns:repeat(3,28px);gap:4px}
+  #qr-panel .qr-presets button{height:27px}
+  #qr-panel :is(select,input){height:27px;margin-top:3px}
+  #monitor .bar button{padding:7px 8px}
+}

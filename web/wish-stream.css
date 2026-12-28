@@ -1,0 +1,50 @@
+/* 6.4–36.8 cqw of the stage. Each fixed-height slot moves only horizontally. */
+.wish-stream {
+  position: absolute;
+  top: 6.4cqw;
+  left: 0;
+  width: 100%;
+  height: 30.4cqw;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+}
+.wish-stream-item {
+  position: absolute;
+  left: 0;
+  display: grid;
+  align-content: center;
+  width: max-content;
+  height: 5.6cqw;
+  text-align: center;
+  white-space: nowrap;
+  font: 730 2.2cqw/1.29 var(--song, "Noto Serif SC", STSong, SimSun, serif);
+  letter-spacing: .036em;
+  color: #fff7e2;
+  text-shadow: 0 .09em .33em #67020499;
+  will-change: transform;
+}
+.wish-stream-item.warm { color: #ffdf9d; font-weight: 640 }
+.wish-stream-item.bright { text-shadow: 0 0 .47em #ffab304a, 0 .09em .3em #600308b8 }
+.wish-stream-author {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .52cqw;
+  margin-top: .26cqw;
+  font-size: clamp(1.07cqw,.55em,1.29cqw);
+  letter-spacing: .095em;
+  color: #ffdaa3;
+  font-weight: 600;
+  line-height: 1.24;
+}
+.wish-stream-author i { font: italic .99em/1 Georgia,serif; letter-spacing: .06em }
+.wish-stream-author i::after {
+  content: "";
+  display: inline-block;
+  width: 1.36cqw;
+  height: 1px;
+  vertical-align: middle;
+  margin-left: .54cqw;
+  background: linear-gradient(90deg,#ffc97870,#ffdfa2da);
+}

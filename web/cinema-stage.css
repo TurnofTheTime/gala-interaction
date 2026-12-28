@@ -1,0 +1,463 @@
+/* Use the same 16:9 composition in the control room and on the projector. */
+.screen { background: #190404 }
+.screen .stage {
+  aspect-ratio: 16 / 9;
+  width: min(100vw, 177.77778dvh);
+  height: auto;
+}
+.stage {
+  background: radial-gradient(ellipse at 45% 70%, #ba2115, #800806 66%, #530505);
+  color: #fff0c9;
+  --poster: url('/ui/lamp.png');
+  --shade: linear-gradient(110deg, #51020770, #490506b8);
+}
+.stage:is([data-scene="wall"],[data-scene="home"]) {
+  --poster: url('/ui/film.png');
+  --shade: linear-gradient(transparent, transparent);
+}
+.stage:is([data-scene="quiz"],[data-scene="rain"]) {
+  --poster: url('/ui/record.png');
+}
+.stage:not(.customArt,.standby)::before { background-image: var(--shade), var(--poster) }
+.stage.customArt::before { background-image: linear-gradient(#19030045, #19030028), var(--back) }
+.stage::after, .stage .ornament { display: none }
+.stage .stagehead {
+  top: 3cqw;
+  inset-inline: 4.25cqw;
+  font: 600 1.47cqw/1.25 var(--song);
+  text-shadow: 0 .1em .4em #5004006b;
+  white-space: nowrap;
+}
+.stage .stagehead b,
+.stage .stagehead small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.stage .stagehead b { max-width: 66cqw }
+.stage .stagehead span { flex-shrink: 0 }
+.stage .stagehead .badge {
+  color: #ffdeb2;
+  padding: .18cqw .58cqw;
+  letter-spacing: .06em;
+  background: #6408044d;
+}
+.stage .scan {
+  background: #fff0cf;
+  border-radius: .35cqw;
+  box-shadow: 0 .35cqw 1.5cqw #29000042;
+  line-height: 1.5;
+  letter-spacing: .06em;
+}
+.stage .center h1, .stage .opening {
+  font-family: var(--song);
+  color: #fff0cb;
+  text-shadow: 0 .08em .26em #51050040;
+}
+.stage .center h2, .stage .center h3 { color: #fff2d3 }
+.stage .center p { color: #ffdfae }
+
+/* The invitation belongs to the page selected by the operator. It has no clock. */
+.stage[data-scene="standby"] {
+  --shade: linear-gradient(90deg, #50000070, transparent 66%);
+}
+.stage[data-scene="standby"]:is([data-section="rain"],[data-section="quiz"]) {
+  --poster: url('/ui/record.png');
+}
+.stage[data-scene="standby"][data-section="draw"] {
+  --poster: url('/ui/film.png');
+  --shade: linear-gradient(#66050633, transparent 68%);
+}
+.stage[data-scene="standby"]:not(.customArt) .center { inset: 12% 51% 12% 3% }
+.stage[data-scene="standby"].safeLeft:not(.customArt) .center { bottom: 46% }
+.stage[data-scene="standby"][data-section="draw"]:not(.customArt) .center {
+  inset: 6.9cqw 4% auto; height: 21.4cqw;
+}
+.stage[data-scene="standby"].customArt::before {
+  background-image: linear-gradient(#21030079, #29040198), var(--back);
+}
+.stage .stage-invitation {
+  text-shadow: 0 .1cqw .7cqw #5206048c;
+  white-space: nowrap;
+}
+.stage .stage-invitation span {
+  font: 400 4.2cqw/1 Allura, Georgia, serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  color: #ffdc9e;
+}
+.stage-invitation span::before, .stage-invitation span::after {
+  content: "";
+  width: 5.8cqw;
+  height: .1cqw;
+  background: linear-gradient(90deg,transparent,#ffe1a0);
+}
+.stage-invitation span::after { transform: rotate(180deg) }
+.stage .stage-invitation h1 {
+  font: 700 8.4cqw/1.24 var(--song);
+  margin: .36cqw 0 1.6cqw;
+  letter-spacing: .095em;
+  padding-left: .095em;
+  color: #fff2c7;
+  text-shadow: 0 .13cqw #c17b3c, 0 .22cqw 1.25cqw #5f010377;
+}
+.stage .stage-invitation p {
+  font: 600 1.86cqw/1.45 var(--song);
+  letter-spacing: .1em;
+  color: #ffe7bd;
+}
+
+/* A gilded leaf hinges at the left spine. The fold and cast shadow travel
+   with the paper, while the incoming stage is already live underneath. */
+.stage .stage-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+  background: #820b08 center/cover no-repeat;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  box-shadow: 1.3cqw 0 4.1cqw #1d0100a6;
+  animation: stage-page-turn .64s cubic-bezier(.32,.08,.3,1) both;
+}
+.stage-leaf .leaf-content { position: absolute; display: grid; place-items: center }
+.stage-leaf .leaf-content .wishPair { width: 100% }
+.stage .leaf-content :is(.welcome, .wish) h1 { font-family: var(--song); color: #fff0cb }
+.stage .leaf-content .welcome span { letter-spacing: .37em }
+.stage-leaf::before, .stage-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.stage-leaf::before {
+  background: linear-gradient(92deg, #3a030088 0%, transparent 48%, #ffdb9218 72%, #2b040178);
+  animation: stage-page-crease .64s ease-out both;
+}
+.stage-leaf::after {
+  left: 74%;
+  transform-origin: right;
+  background: linear-gradient(95deg, transparent 9%, #47050144 42%, #731605 56%,
+    #ac4812 60%, #fbd493 67%, #e6a44f 80%, #a74412 98%, #ffe5a3);
+  animation: stage-page-curl .64s ease-in-out both;
+}
+@keyframes stage-page-turn {
+  from { transform: perspective(205cqw) rotateY(0) scaleX(1) }
+  50% { transform: perspective(205cqw) rotateY(-48deg) scaleX(.72) }
+  to { transform: perspective(205cqw) rotateY(-92deg) scaleX(.64) }
+}
+@keyframes stage-page-crease { from { opacity: 0 } to { opacity: 1 } }
+@keyframes stage-page-curl {
+  from { transform: scaleX(0) }
+  50% { transform: scaleX(1.24) }
+  to { transform: scaleX(.37) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .stage-leaf { display: none; animation: none }
+}
+
+/* Keep the lower strip of film clear of the masthead and all wishes. */
+.stage[data-scene="home"] .center { inset: 6cqw 4% auto; height: 20.7cqw }
+.stage .welcome { width: 100%; color: #fff2d1 }
+.stage .welcome span {
+  display: block;
+  font: italic 2.16cqw/1.15 Georgia, serif;
+  letter-spacing: .08em;
+  color: #ffdb9f;
+}
+.stage .welcome span:empty { display: none }
+.stage .welcome span::before,
+.stage .welcome span::after {
+  content: "";
+  display: inline-block;
+  width: 4.65cqw;
+  height: .08cqw;
+  background: #efbf8e;
+  margin: 0 1.26cqw;
+  vertical-align: middle;
+}
+.stage .welcome h1 {
+  font-size: var(--headline);
+  letter-spacing: .065em;
+  margin: .95cqw 0 .18cqw;
+  line-height: 1.21;
+  overflow-wrap: anywhere;
+}
+.stage .welcome p {
+  font: 400 4.7cqw/1 'Allura', cursive;
+  letter-spacing: 0;
+  transform: rotate(-4deg) translateX(1.45cqw);
+  color: #ffd393;
+}
+.stage[data-scene="wall"] .stagehead b {
+  max-width: 54cqw;
+  font: 700 var(--wall-title)/1.22 var(--song);
+  letter-spacing: .06em;
+}
+.stage[data-scene="wall"] .stagehead em {
+  font: italic 2.01cqw/1 Georgia, serif;
+  color: #ffda9c;
+  padding-left: 1.35cqw;
+  border-left: .08cqw solid #ffe2a89c;
+  margin-inline: .35cqw .75cqw;
+}
+.stage[data-scene="wall"] .stagehead em:empty { display: none }
+.stage[data-scene="wall"] .stagehead small { font: inherit; color: #ffe1ae }
+.stage[data-scene="wall"] .center { inset: 10.4cqw 8% auto; height: 19.7cqw }
+.stage[data-scene="wall"] #rotation:has(.wish) { clip-path: none }
+.stage .wishPair {
+  display: flex;
+  flex-direction: column;
+  gap: 2.95cqw;
+  padding-inline: 8cqw;
+  align-items: flex-start;
+}
+.stage .wishPair > div { flex: none; max-width: 100% }
+.stage .wishPair > div:empty { display: none }
+.stage .wishPair > div:last-child { align-self: flex-end }
+.stage .wishPair > div:has(+ :empty) { align-self: center }
+.stage .wish {
+  width: max-content;
+  text-align: left;
+  margin: 0;
+  animation: wish-arrive 1.12s cubic-bezier(.18,.7,.24,1) both;
+}
+.stage .wishPair > div:last-child .wish { animation-delay: .28s }
+.stage .wish h1 {
+  font-size: var(--line-size);
+  line-height: 1.26;
+  letter-spacing: .025em;
+  max-width: none;
+  white-space: nowrap;
+}
+.stage .wish p {
+  margin-top: .38cqw;
+  color: #ffdb9f;
+  font: 600 1.7cqw/1.3 var(--song);
+  letter-spacing: .08em;
+}
+.stage .wish p::before {
+  content: "";
+  display: inline-block;
+  width: 2.1cqw;
+  height: .08cqw;
+  background: currentColor;
+  vertical-align: middle;
+  margin-right: .92cqw;
+}
+.stage .wish p em { font: italic 1.58cqw/1 Georgia, serif }
+@keyframes wish-arrive {
+  from { opacity: 0; transform: translateX(8cqw) }
+  to { opacity: 1; transform: translateX(0) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .wish { animation: none }
+}
+
+/* A permanent greeting above the independently moving wall. The title and
+   arrival line share the same centre, including on the operator monitor. */
+.stage .wall-welcome {
+  position:absolute;
+  inset:1.6cqw var(--head-right,3.6cqw) auto var(--head-left,3.6cqw);
+  color:#fff3d4;
+  text-align:center;
+  white-space:nowrap;
+}
+.stage .wall-welcome .welcome-title {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1.65cqw;
+  height:5.3cqw;
+  padding-left:.09em;
+  font:700 calc(var(--title-size) * var(--welcome-scale))/1.13 var(--song);
+  letter-spacing:.09em;
+  text-shadow:0 .085cqw #b97839, 0 .25cqw .9cqw #520806;
+}
+.welcome-title::before, .welcome-title::after {
+  content:"";
+  width:5.6cqw;
+  height:.68cqw;
+  background:linear-gradient(90deg,transparent,#ffda90);
+  clip-path:polygon(0 42%,86% 42%,93% 0,100% 50%,93% 100%,86% 58%,0 58%);
+}
+.welcome-title::after { transform: rotate(180deg) }
+.arrival-window {
+  position:relative;
+  height:4.65cqw;
+  overflow:hidden;
+  mask-image:linear-gradient(transparent,#000 15%,#000 86%,transparent);
+}
+.arrival-window .arrival {
+  position:absolute;
+  inset:0;
+  font:600 calc(2.22cqw * var(--welcome-scale))/4.65cqw var(--song);
+  color:#ffda96;
+  text-shadow:0 .12em .36em #54000a99;
+  letter-spacing:.08em;
+}
+.arrival-window .arrival strong {
+  font-size:1.27em;
+  color:#fff3c8;
+  margin-right:.27em;
+}
+.arrival.arriving { animation: arrival-enter .6s cubic-bezier(.22,.66,.23,1) both }
+.arrival.leaving { animation: arrival-leave .47s ease-out both }
+@keyframes arrival-enter {
+  from { opacity:0; transform:translateY(105%) }
+  to { opacity:1; transform:translateY(0) }
+}
+@keyframes arrival-leave {
+  to { opacity:0; transform:translateY(-105%) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival.arriving { animation:none }
+  .arrival.leaving { display:none }
+}
+
+/* The bright reel and lantern illustrations occupy the right-hand half. */
+.stage:not(.customArt):is([data-scene="opening"],[data-scene="rain"][data-phase="play"]) {
+  --shade: linear-gradient(90deg, #5104055e, transparent 60%);
+}
+.stage:not(.customArt):is([data-scene="opening"],[data-scene="rain"][data-phase="play"]) .center {
+  inset: 11% 48% 10% 3%;
+}
+.stage:not(.customArt).safeLeft:is([data-scene="opening"],[data-scene="rain"][data-phase="play"]) .center {
+  bottom: 43%;
+}
+
+/* The clock uses the projection's existing record cover and QR safe area. */
+.stage[data-scene=rain] .rain-dial {
+  position:relative; display:grid; place-items:center; width:34cqw; height:34cqw;
+  border-radius:50%; color:#ffdda0; background:radial-gradient(circle,#5b070350 0 57%,#67140244 61%,transparent 71%);
+}
+.rain-dial svg {
+  position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:currentColor;
+  filter:drop-shadow(0 .12cqw .32cqw #7a1400);
+}
+.rain-dial .rain-hand { stroke:#ffe7af; stroke-linecap:round; transition:stroke-dashoffset .11s linear }
+.stage .rain-dial h2, .stage .rain-dial .rain-unit {
+  position:absolute; inset:19% 0 auto; font:600 2.4cqw/1.2 var(--song);
+  letter-spacing:.22em; padding-left:.22em; color:#ffe3ab; text-align:center;
+}
+.stage .rain-dial .rain-unit { top:73%; font-size:1.4cqw; letter-spacing:.3em; padding-left:.3em }
+.rain-seconds {
+  color:#fff4d5; font:700 14.1cqw/1 "Times New Roman", serif;
+  font-variant-numeric:tabular-nums lining-nums; letter-spacing:-.046em; padding-right:.046em;
+  text-shadow:0 .13cqw 0 #f6b675,0 .36cqw 1.42cqw #74090092;
+}
+.rain-dial.last-seconds .rain-hand { stroke:#fff6cf; stroke-width:5 }
+.stage .center .rain-cue { font:600 1.68cqw/1.3 var(--song); letter-spacing:.13em; color:#ffecc5 }
+.stage.safeLeft[data-scene=rain]:not(.customArt)[data-phase=play] .center {
+  inset:12% 36% 7% var(--safe);
+}
+.stage[data-scene=rain][data-phase=done] .ranking > div > span small { display:inline }
+@media (prefers-reduced-motion:reduce) {
+  .rain-dial .rain-hand { transition:none }
+}
+
+.stage .rain-curtain {
+  position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none;
+}
+/* A five-beat film leader. All motion stays inside the 16:9 stage. */
+.stage[data-scene=rain][data-phase=count] .center {
+  inset:0; gap:0; perspective:80cqw;
+  background:radial-gradient(ellipse at 50% 47%,#d6410a88,#7f0806db 46%,#350408e0 105%);
+}
+.stage[data-scene=rain][data-phase=count] .stagehead { z-index:2 }
+.stage[data-scene=rain] .rain-count {
+  position:absolute; top:4.55cqw; width:42cqw; height:42cqw;
+  background:radial-gradient(circle, #e74814a8 0%, #781106ae 44%, #77150522 62%, transparent 71%);
+  color:#ffdb86; overflow:visible;
+}
+.stage .rain-count h2 { top:17.7%; font-size:2.46cqw; letter-spacing:.34em; padding-left:.34em }
+.stage .rain-count .rain-unit { top:77%; font-size:1.65cqw; letter-spacing:.2em; padding-left:.2em }
+.stage .rain-count .rain-seconds { font-size:21cqw; line-height:1; color:#b35716; perspective:46cqw; text-shadow:none }
+.rain-count .rain-seconds span {
+  display:block; position:relative; transform-origin:50% 52%;
+  text-shadow:0 .15cqw #f4a946,0 .32cqw #c26b15,0 .55cqw #8a3605,0 .81cqw 1.4cqw #480600d0;
+  animation:rain-beat 1s both;
+}
+.rain-count .rain-seconds span::before {
+  content:attr(data-digit); position:absolute; inset:0; text-shadow:none;
+  background:linear-gradient(123deg,#d77922 14%,#ffdc81 28%,#fff8d1 45%,#fffcec 48%,#ffd777 62%,#ec9849 75%,#ffe8a9 84%);
+  background-clip:text; color:transparent; -webkit-text-stroke:.075cqw #ffe7a0;
+}
+.rain-count .rain-seconds span::after {
+  content:""; position:absolute; pointer-events:none; top:50%; left:50%; width:28cqw; height:28cqw;
+  border-radius:50%; border:.12cqw solid #ffeda9; box-shadow:0 0 1.5cqw #ffb04d,inset 0 0 1.3cqw #ffb04d;
+  animation:rain-ripple 1s both;
+}
+.stage[data-scene=rain][data-phase=count] .rain-cue {
+  position:absolute; top:48.6cqw; font-size:2cqw; letter-spacing:.28em; padding-left:.28em; text-shadow:0 .12em .35em #490408;
+}
+.rain-count svg { filter:drop-shadow(0 0 .5cqw #ff7c08) }
+.rain-count .rain-hand { stroke:#fff6ca }
+.rain-sparks { position:absolute; inset:50% }
+.rain-sparks i {
+  position:absolute; width:.22cqw; height:.22cqw; border-radius:50%;
+  color:#ffe0a6; background:currentColor; box-shadow:0 0 .7cqw .07cqw #ffaf29;
+  animation:rain-sparks 1.65s var(--lead) ease-out infinite both;
+}
+.rain-packets {
+  position:absolute; inset:0; perspective:75cqw; overflow:hidden;
+  mask-image:linear-gradient(transparent 9%,#000 20%,#000 94%,transparent 103%);
+}
+.rain-packets i {
+  position:absolute; width:var(--w); height:calc(var(--w)*1.34); overflow:hidden; border-radius:9% / 7%;
+  color:#ffe9b0; border:.09cqw solid #ffac52;
+  background:linear-gradient(120deg,#ff8e47 0%,#ea2717 30%,#ce1009 64%,#950704 100%);
+  box-shadow:inset .18cqw -.25cqw .55cqw #8d060355,0 .3cqw .28cqw #670501,0 1cqw 1.6cqw #3b000366;
+  animation:rain-glide 5.6s var(--lag) ease-in-out infinite alternate;
+}
+.rain-packets i::before {
+  content:""; position:absolute; inset:-48% -22% 55%; border-radius:48%;
+  background:linear-gradient(150deg,#fff0ac 10%,#ff5821 58%,#c21608);
+  border-bottom:.16cqw solid #ffd173; box-shadow:0 .26cqw .45cqw #67020aa1;
+}
+.rain-packets i b {
+  position:absolute; left:27%; top:29%; display:grid; place-items:center;
+  width:46%; aspect-ratio:1; border-radius:50%;
+  color:#a82009; font:700 calc(var(--w)*.3)/1 var(--song);
+  background:linear-gradient(140deg,#fff8b6,#ffc152 62%,#ef8023); border:.09cqw solid #ffed94;
+  box-shadow:0 .25cqw .3cqw #690a0566;
+}
+.rain-packets i:nth-child(3n+2) { opacity:.62; filter:blur(.09cqw) }
+.rain-packets i:nth-child(4n) { opacity:.62; filter:blur(.16cqw) }
+@keyframes rain-beat {
+  0% {transform:scale(1.54) rotateX(26deg);opacity:.15}
+  20% {transform:scale(.95) rotateX(-4deg);opacity:1}
+  34% {transform:scale(1.035) rotateX(0)}
+  77% {transform:scale(1)}
+  100% {transform:scale(.92);opacity:.88}
+}
+@keyframes rain-ripple {
+  0%,10% {transform:translate(-50%,-50%) scale(.65);opacity:0}
+  19% {opacity:.68}
+  86%,100% {transform:translate(-50%,-50%) scale(1.72);opacity:0}
+}
+@keyframes rain-sparks {
+  0% { transform:rotate(var(--turn)) translateX(14cqw) scale(.5);opacity:0 }
+  25% {opacity:1}
+  to {transform:rotate(var(--turn)) translateX(var(--dist)) scale(1.25);opacity:0}
+}
+@keyframes rain-glide {
+  from {transform:translateY(-8cqw) rotateZ(calc(var(--tilt) - 12deg)) rotateY(28deg) rotateX(-12deg)}
+  to {transform:translateY(6cqw) rotateZ(calc(var(--tilt) + 16deg)) rotateY(-32deg) rotateX(12deg)}
+}
+.stage[data-scene=rain][data-phase=play] .rain-dial { animation:rain-arrive .46s ease-out both }
+@keyframes rain-arrive { from {opacity:.3;transform:scale(.86)} }
+@media (prefers-reduced-motion:reduce) {
+  .stage[data-scene=rain] :is(.rain-dial,.rain-packets i,.rain-seconds span) { animation:none!important }
+  .rain-sparks,.rain-count .rain-seconds span::after { display:none }
+}
+
+.stage .rain-drift {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1;
+}
+.stage .rain-drift canvas {
+  position:absolute; top:0; left:0; height:auto; will-change:transform,opacity;
+}

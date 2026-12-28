@@ -1,0 +1,53 @@
+<view class="page {{active && r.kind==='rain'?'game':''}}">
+ <view class="head">{{env==='rehearsal'?'彩排 · 模拟互动':'正式晚宴'}}　{{s.config.theme.title}}</view>
+ <view wx:if="{{status}}">{{status}}</view>
+ <form wx:elif="{{!m}}" bindsubmit="join">
+  <view class="hero">欢迎莅临</view>
+  <input type="nickname" name="name" maxlength="8" placeholder="选择微信昵称或手填，最多 8 字"/>
+  <input name="wish" placeholder="送上祝福（选填）" maxlength="20"/>
+  <button form-type="submit">立即签到</button>
+ </form>
+ <block wx:elif="{{active}}">
+  <view class="hero" wx:if="{{r.kind==='opening'}}">{{r.phase==='done' ? (r.finale || '盛会启幕') : (r.title || '同 心 启 幕')}}</view>
+  <view wx:if="{{r.kind==='draw'}}"><view class="hero">{{r.name}}</view>{{won?'恭喜中奖，请上台领奖':r.eligible===false?(r.late?'你签到时本轮已开始，欢迎参加下一轮':'你未参与本轮抽奖'):r.aborted?'请留意现场补抽通知':r.phase==='done'?'本次未中奖':'等待中奖名单…'}}</view>
+  <view wx:if="{{r.kind==='rain'}}" class="round">
+   <view class="round-title">第 {{r.number}} 轮 · 彩排模拟，不转账</view>
+   <block wx:if="{{r.phase==='count'}}">
+    <view class="ready">准备开抢</view><view class="count">{{clock}}</view>
+   </block>
+   <block wx:elif="{{r.phase==='play'}}">
+    <view class="score">本轮累计 <text>¥ {{amount}}</text></view>
+    <view class="remaining">剩余 {{clock}} 秒</view>
+    <view class="rain">
+     <image class="bag {{item.reverse?'reverse':''}}" wx:for="{{packets}}" wx:key="id" data-id="{{item.id}}" style="left:{{item.pos}}%" mode="aspectFit" src="./envelope.png" aria-label="抢红包" bindtap="hit"/>
+    </view>
+    <view class="tap-hint">点击落下的红包</view>
+   </block>
+   <block wx:else>
+    <image class="seal" src="./envelope.png" mode="aspectFit"/>
+    <view class="round-title">{{r.aborted?'本轮已停止':'本轮收获'}}</view>
+    <view class="sum">¥ {{amount}}</view>
+    <view class="footnote">仅供彩排，金额不会转入微信零钱</view>
+   </block>
+  </view>
+  <view wx:if="{{r.kind==='quiz'}}">
+   <view>{{r.index+1}} / {{r.total}}　{{r.phase==='play'?clock+' 秒':'已结算'}}</view>
+   <view class="question">{{r.text}}</view>
+   <button wx:for="{{r.options}}" wx:key="index" bindtap="answer" data-i="{{index}}" disabled="{{r.phase!=='play'||r.choice!=null}}">{{letters[index]}}　{{item}} {{r.correct===index?'✓':''}}{{r.choice===index?' · 已选':''}}</button>
+   <view wx:if="{{r.standing}}">本题 +{{r.points||0}}　累计 {{r.standing.score}} 分 · {{r.standing.score ? "第" + r.standing.rank + "名" : "未上榜"}}</view>
+   <view>{{r.note}}</view>
+   <view wx:if="{{r.phase==='done' && r.standing.score>0 && r.standing.rank<=r.places}}">恭喜赢得 {{r.prize}}</view>
+  </view>
+  <button wx:if="{{r.phase==='done' || won}}" bindtap="close">返回主页</button>
+ </block>
+ <block wx:else>
+  <view class="hero">{{no}} · {{m.name}}</view>
+  <input value="{{draft}}" bindinput="type" maxlength="20" placeholder="写下新年祝福"/>
+  <button bindtap="wish">发送祝福</button>
+  <button wx:if="{{s.uploads}}" bindtap="upload">分享照片</button>
+  <view class="question">我的记录</view>
+  <view wx:for="{{m.records}}" wx:key="index">{{item}}</view>
+  <view wx:for="{{m.posts}}" wx:key="id">{{item.kind==='wish'?item.body:'照片'}} · {{item.status==='approved'?'已通过':item.status==='pending'?'待审核':item.status==='removed'?'已撤下':'暂时未能上墙，请调整后再试'}}</view>
+ </block>
+ <view class="veil" wx:if="{{m&&(r.pause||r.resume)}}">{{r.pause?'活动已暂停，请稍候':'即将恢复 '+clock}}</view>
+</view>

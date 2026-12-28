@@ -1,0 +1,42 @@
+
+*{box-sizing:border-box}
+body,figure,h1,p{margin:0}
+body{height:100dvh;display:grid;place-items:center;background:#190103;overflow:hidden}
+#stage{
+  position:relative;isolation:isolate;container-type:inline-size;
+  width:min(100vw,177.777778dvh);aspect-ratio:16/9;overflow:hidden;
+  color:#fff1cf;background:linear-gradient(176deg,#4e000a,#8c060c 40%,#be0805 71%,#680202);
+  font-family:"Noto Serif SC",STSong,SimSun,serif;user-select:none
+}
+.poster,.sky,#cloud,#dust{position:absolute;inset:0;pointer-events:none}
+.poster{background:url(film.png) center top/100% auto no-repeat;transform:translateY(5.7cqw);
+  mask-image:linear-gradient(transparent,#000 21%)}
+.sky{
+  background:radial-gradient(ellipse at 85% 33%,#ff4d1226,transparent 36%),
+    radial-gradient(ellipse at 22% 55%,#ff9d1b14,transparent 34%),
+    radial-gradient(ellipse at 50% 42%,transparent 35%,#35000c49 88%),
+    linear-gradient(#3c000638,transparent 72%)
+}
+#dust{width:100%;height:100%}
+header{position:absolute;inset:1.6cqw 3.6cqw auto;display:flex;align-items:center;gap:1.05cqw;
+  color:#ffdfa6;font-size:1.23cqw;font-weight:650;letter-spacing:.09em}
+h1{font-size:2.75cqw;line-height:1.24;letter-spacing:.09em;color:#ffe7ae}
+.year{font:italic 1.58cqw/1 Georgia,serif;border-left:1px solid #ffd58273;
+  padding-left:1.12cqw;letter-spacing:.03em}
+.total{margin-left:auto;display:flex;align-items:center;gap:.57cqw}
+.total em{font:italic 2cqw/1 Georgia,serif;color:#ffebc2;letter-spacing:.015em}
+#cloud{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.wish{position:absolute;top:0;left:0;width:max-content;text-align:center;white-space:nowrap;
+  color:#fff7e2;text-shadow:0 .09em .33em #67020499;line-height:1.29;letter-spacing:.036em;
+  font-weight:730;will-change:transform}
+.wish.warm{color:#ffdf9d;font-weight:640}
+.wish.bright{text-shadow:0 0 .47em #ffab304a,0 .09em .3em #600308b8}
+.wish footer{display:flex;justify-content:center;align-items:center;gap:.52cqw;margin-top:.26cqw;
+  font-size:clamp(1.07cqw,.55em,1.29cqw);letter-spacing:.095em;color:#ffdaa3;font-weight:600;line-height:1.24}
+.wish i{font:italic .99em/1 Georgia,serif;letter-spacing:.06em}
+.wish i::after{content:"";display:inline-block;width:1.36cqw;height:1px;vertical-align:middle;
+  margin-left:.54cqw;background:linear-gradient(90deg,#ffc97870,#ffdfa2da)}
+figure{position:absolute;right:2.8cqw;bottom:1.8cqw;width:9.3cqw;padding:.4cqw;
+  background:#ffefd2;text-align:center;color:#7a0907;border-radius:.4cqw;box-shadow:0 .2cqw 1cqw #45030156}
+figure img{display:block;width:100%;aspect-ratio:1}
+figcaption{font-size:1.02cqw;line-height:1.22;letter-spacing:.08em;margin-top:.32cqw;font-weight:750}
