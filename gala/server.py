@@ -77,6 +77,13 @@ def portrait(encoded):
           "头像过大，请选择 2 MB 以内的图片")
     try:
         raw = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise Rule("头像无法读取，请重新选择图片或跳过头像") from exc
+    return clean_portrait(raw)
+
+
+def clean_portrait(raw):
+    try:
         check(len(raw) <= MAX_AVATAR, "头像过大，请重新选择")
         with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as image:
             check(image.width * image.height <= 12_000_000, "头像分辨率过高，请选择较小的图片")
@@ -90,6 +97,10 @@ def portrait(encoded):
             return target.getvalue()
     except (binascii.Error, OSError, ValueError, Image.DecompressionBombError) as exc:
         raise Rule("头像无法读取，请重新选择图片或跳过头像") from exc
+
+
+def wechat_portrait(raw):
+    return "data:image/jpeg;base64," + base64.b64encode(clean_portrait(raw)).decode("ascii")
 
 
 def qr(url):
@@ -262,6 +273,11 @@ class Service:
         self.private_writes = dict.fromkeys(environments, 0)
         self.guest_changes = {env: defaultdict(int) for env in environments}
         self.wx = None if rehearsal_only else WechatNames.configured()
+        if rehearsal_only and self.public_origin and os.getenv("GALA_REHEARSAL_WX") == "1":
+            candidate = WechatNames.configured()
+            if candidate and candidate.origin == self.public_origin:
+                self.wx = candidate
+        self.wx_slots = asyncio.Semaphore(8)
         self.mini_id = None if rehearsal_only else os.getenv("GALA_MINI_APPID")
         self.mini_secret = None if rehearsal_only else os.getenv("GALA_MINI_SECRET")
         self.entry = "h5" if rehearsal_only else os.getenv("GALA_ENTRY", "h5")
@@ -505,8 +521,12 @@ class Service:
         path = req.path
         env = req.query.get("env", "rehearsal")
         origin = self.request_origin(req)
+        wx = self.wx
+        if self.rehearsal_only and wx and origin != wx.origin:
+            wx = None
         if self.rehearsal_only:
-            if env != "rehearsal" or path in ("/api/mini", "/wx/begin", "/wx/callback", "/api/generate"):
+            if (env != "rehearsal" or path in ("/api/mini", "/api/generate")
+                    or (path in ("/wx/begin", "/wx/callback") and (not wx or req.method != "GET"))):
                 return json_out({"error": "测试站仅开放网页彩排"}, 403)
             if self.public_origin or req.method == "POST" or path == "/api/pulse":
                 if not origin or req.headers.getall("Origin", [origin]) != [origin]:
@@ -613,15 +633,49 @@ class Service:
                     req.cookies["admin_" + env],
                 )
             return json_out({})
+        # A previously checked-in manual guest can opt in without creating a
+        # second ticket. Bind the preview to this browser's guest session.
+        linking = bool(wx and r.demo and role == "guest" and identity
+                       and identity.startswith("demo:") and "X-Mini" not in req.headers
+                       and r.person(identity))
+        profile_key = ("link:" + req.cookies["guest_" + env] if linking
+                       else form if role == "guest" and not identity and "X-Mini" not in req.headers else None)
         if path in ["/wx/begin", "/wx/callback"]:
-            check(self.wx and form, "微信信息暂不可用，请重新扫码")
+            check(wx and req.method == "GET" and role == "guest" and "X-Mini" not in req.headers,
+                  "请使用微信网页签到")
+            mobile = "/mobile?env=" + env
+            if not profile_key:
+                return web.HTTPFound(mobile)
             if path == "/wx/begin":
-                return web.HTTPFound(self.wx.begin(env, form))
-            await asyncio.to_thread(
-                self.wx.finish, env, form, req.query.get("state"), req.query.get("code")
-            )
-            return web.HTTPFound("/mobile?env=" + env)
-        suggestion = self.wx.suggestion(env, form) if self.wx and form else None
+                if linking != (req.query.get("link") == "1"):
+                    return web.HTTPFound(mobile)
+                return web.HTTPFound(wx.begin(env, profile_key))
+            async with self.wx_slots:
+                ok = await asyncio.to_thread(
+                    wx.finish, env, profile_key, req.query.get("state"), req.query.get("code"), wechat_portrait
+                )
+            if (admission != self.admission_epoch[env] or self.identity(req, r, "guest") != identity
+                    or (not linking and self.identity(req, r, "form") != form)):
+                wx.forget(env, profile_key)
+                return web.HTTPFound(mobile)
+            profile = wx.suggestion(env, profile_key) if ok else None
+            if not profile:
+                return web.HTTPFound(mobile + "&wx=manual")
+            previous = "wx:" + profile[1]
+            if linking:
+                if r.person(previous):
+                    wx.forget(env, profile_key)
+                    return web.HTTPFound(mobile + "&wx=used")
+                return web.HTTPFound(mobile + "&wx=link")
+            if r.person(previous):
+                # A second phone can recover the original ticket without another join.
+                wx.forget(env, form)
+                return self.cookie(web.HTTPFound(mobile + "&wx=ok"), r, "guest",
+                                   self.token(env, "guest", previous, 86400), 86400)
+            return web.HTTPFound(mobile + "&wx=ok")
+        suggestion = wx.suggestion(env, profile_key) if wx and profile_key else None
+        proof = (hmac.new(self.secret, f"wx:{env}:{profile_key}:{suggestion[1]}".encode(),
+                          "sha256").hexdigest()[:32] if suggestion else "")
         member = r.person(identity) if role == "guest" and identity else None
         who = member["id"] if member else 0
         r.tick()
@@ -644,6 +698,8 @@ class Service:
             elif role == "screen":
                 screen_info.update(frame=projection.frame())
             tag = self.state_tag(r, role, who, form)
+            if role == "guest" and suggestion:
+                tag += ".wx." + proof
             if role != "guest" and origin != self.origin:
                 tag += ".public"
             if req.query.get("tag") == tag:
@@ -662,9 +718,19 @@ class Service:
             if role == "guest":
                 data.update(
                     form=bool(form),
-                    wx=bool(self.wx),
+                    wx=bool(wx),
                     suggestion=suggestion[0] if suggestion else "",
                 )
+                if wx and form and not who and "X-Mini" not in req.headers:
+                    data["wxDraftKey"] = hmac.new(
+                        self.secret, f"draft:{env}:{form}".encode(), "sha256"
+                    ).hexdigest()[:24]
+                if linking:
+                    data["wxLink"] = True
+                if suggestion:
+                    data["wxProof"] = proof
+                    if suggestion[2]:
+                        data["wxAvatar"] = suggestion[2]
             else:
                 data.update(url=self.enter(r, origin), prizeAsset=r.prize_media)
             if host:
@@ -672,7 +738,7 @@ class Service:
                 data.update(
                     ai=bool(self.key),
                     photoAuto=bool(self.photo_review) and not r.demo,
-                    wx=bool(self.wx),
+                    wx=bool(wx),
                     source=self.rooms["rehearsal"].sync_config() if not r.demo and not testing else None,
                 )
                 if r.demo:
@@ -807,8 +873,38 @@ class Service:
             return json_out({"rev": r.s["rev"]})
         check(role == "guest", "仅限来宾")
         op = body["op"]
+        if op in ("linkWechat", "cancelWechat"):
+            check(linking and who and suggestion and body.get("wxProof") == proof
+                  and wx.suggestion(env, profile_key) == suggestion, "微信授权已过期，请重新绑定")
+            if op == "cancelWechat":
+                wx.forget(env, profile_key)
+                return json_out({"ok": True})
+            target = "wx:" + suggestion[1]
+            check(not r.person(target), "这个微信已有入场票，当前票根未修改")
+            name = word(body["name"], 8)
+            avatar = base64.b64decode(suggestion[2].split(",", 1)[1]) if suggestion[2] else None
+            new_token = secrets.token_urlsafe(30)
+
+            def attach_profile():
+                changed = r.db.execute("update people set identity=?,name=?,avatar=coalesce(?,avatar) "
+                                       "where env=? and id=? and identity=? and bot=0",
+                                       (target, name, avatar, env, who, identity))
+                check(changed.rowcount == 1, "票根已更新，请刷新")
+                changed = r.db.execute("update sessions set token=?,identity=? where env=? and role='guest' "
+                                       "and identity=? and token=?", (new_token, target, env, identity,
+                                                                      req.cookies["guest_" + env]))
+                check(changed.rowcount == 1, "请重新扫码")
+                r.sql("delete from sessions where env=? and role='form' and identity=?",
+                      identity.removeprefix("demo:"))
+
+            r.transaction(attach_profile)
+            wx.forget(env, profile_key)
+            return self.cookie(json_out({"ok": True}), r, "guest", new_token, 86400)
         if op == "join":
             check(who or (form and self.identity(req, r, "form") == form), "请扫描大屏当前二维码")
+            if not who and (body.get("wxProof") or suggestion):
+                check(suggestion and body.get("wxProof") == proof
+                      and wx.suggestion(env, form) == suggestion, "微信身份已更新，请重新授权后签到")
             mini = bool(form and form.startswith("mini:"))
             if not r.demo:
                 check(
@@ -830,8 +926,8 @@ class Service:
                     avatar = await asyncio.to_thread(portrait, body["avatar"])
                 check(admission == self.admission_epoch[env] and self.identity(req, r, "form") == form,
                       "签到已过期，请重新扫码")
-                if not mini and not r.demo:
-                    check(self.wx and self.wx.suggestion(env, form) == suggestion,
+                if not mini and wx:
+                    check(wx.suggestion(env, form) == suggestion,
                           "微信身份已更新，请重新验证")
             r.transaction(r.join, identity, body["name"], body.get("wish", ""), 0, avatar)
             session = self.token(env, "guest", identity, 86400)

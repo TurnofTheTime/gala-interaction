@@ -14,6 +14,7 @@ files = [
     "tools/check_cloud.py",
     "deploy/aliyun/install.sh",
     "deploy/aliyun/release.py",
+    "deploy/aliyun/enable_wechat.py",
     "deploy/aliyun/site.inc",
     "deploy/aliyun/yinhui-rehearsal.service",
     "deploy/aliyun/README.md",

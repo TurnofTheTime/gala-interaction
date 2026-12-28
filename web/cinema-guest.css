@@ -157,6 +157,11 @@
   letter-spacing: .08em;
 }
 .guest .lobby { text-align: left }
+.guest .lobby .wx-link { display:block; padding:12px 0 5px; text-align:center; font-size:14px }
+.guest .wx-link-preview { border-top:1px solid #b9906d80; margin-top:16px; padding-top:12px; text-align:center }
+.guest .wx-link-preview b { display:flex; align-items:center; justify-content:center; gap:10px }
+.guest .wx-link-preview .pass-photo { width:44px; height:44px; border-radius:50% }
+.guest .wx-link-preview p { font-size:14px; line-height:1.6 }
 .guest .lobby .split > b { font: 700 19px/1.6 var(--song) }
 .guest .lobby .row button { flex: 1; padding-inline: 6px }
 .guest .current {

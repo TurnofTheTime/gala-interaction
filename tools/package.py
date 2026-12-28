@@ -19,6 +19,7 @@ paths = [
     "deploy/aliyun/install.sh", "deploy/aliyun/site.inc", "deploy/aliyun/release.py",
     "一键打包内部彩排.cmd", "阿里云内部彩排操作说明.md",
     "deploy/aliyun/prepare_ip.py", "deploy/aliyun/ip.conf.template",
+    "deploy/aliyun/enable_wechat.py",
     "deploy/aliyun/yinhui-rehearsal.service", "deploy/aliyun/README.md",
 ]
 for directory in ("gala", "tests", "tools", "web", "mini"):

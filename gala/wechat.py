@@ -4,6 +4,7 @@ import json
 import os
 import re
 import secrets
+from http.client import HTTPException
 from threading import Lock
 from time import monotonic
 from urllib.parse import urlencode
@@ -22,6 +23,19 @@ def wechat_get(endpoint, **params):
     if not isinstance(result, dict) or result.get("errcode"):
         raise ValueError("微信资料暂不可用")
     return result
+
+
+def avatar_bytes(url):
+    """Only fetch WeChat-hosted photos from the provider response, never a browser URL."""
+    if not isinstance(url, str) or not re.fullmatch(
+        r"https?://(?:thirdwx|wx)\.qlogo\.cn/(?:mmopen|mmhead)/[A-Za-z0-9_./%-]{1,1024}", url
+    ):
+        return b""
+    with build_opener(NoRedirect).open("https://" + url.split("://", 1)[1], timeout=2) as resp:
+        if resp.status != 200 or resp.headers.get_content_type() not in ("image/jpeg", "image/png", "image/webp"):
+            return b""
+        data = resp.read(2 * 1024 * 1024 + 1)
+        return data if len(data) <= 2 * 1024 * 1024 else b""
 
 
 class WechatNames:
@@ -82,7 +96,7 @@ class WechatNames:
             + "#wechat_redirect"
         )
 
-    def finish(self, env, key, state, code):
+    def finish(self, env, key, state, code, prepare_avatar=None):
         with self.lock:
             self.clean()
             record = self.pending.get(state)
@@ -90,7 +104,7 @@ class WechatNames:
                 return False
             del self.pending[state]
             generation = self.generation
-        if not code or len(code) > 512:
+        if not code or code == "authdeny" or len(code) > 512:
             return False
         try:
             token = wechat_get(
@@ -100,7 +114,9 @@ class WechatNames:
                 code=code,
                 grant_type="authorization_code",
             )
-            if "snsapi_userinfo" not in token["scope"].split(","):
+            if ("snsapi_userinfo" not in token["scope"].split(",")
+                    or not isinstance(token["access_token"], str) or not token["access_token"]
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", token["openid"])):
                 return False
             profile = wechat_get(
                 "userinfo",
@@ -115,8 +131,16 @@ class WechatNames:
                 or not name.strip()
             ):
                 return False
-        except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        except (OSError, KeyError, TypeError, ValueError, AttributeError, HTTPException):
             return False
+        avatar = ""
+        if prepare_avatar and profile.get("headimgurl"):
+            try:
+                raw = avatar_bytes(profile["headimgurl"])
+                if raw:
+                    avatar = prepare_avatar(raw)
+            except (OSError, ValueError, HTTPException):
+                pass  # An unavailable photo must not lose a verified identity.
         with self.lock:
             if generation != self.generation:
                 return False
@@ -124,6 +148,7 @@ class WechatNames:
                 monotonic() + 600,
                 name.strip(),
                 token["openid"],
+                avatar,
             )
         return True
 
